@@ -1,0 +1,315 @@
+UPSTREAM IDNA TEST RUN
+======================
+Purpose:                   3.6 baseline suite against a newer release (regression check)
+Date:                      2026-12-23 15:34 +0200
+Tested package:            idna==3.15 (wheel from PyPI)
+Package Git commit:        af30a092e158181d0b35ac66dfa813788126bdd8 (tag v3.15)
+Test suite:                https://github.com/kjd/idna tag v3.6, tests/ folder only
+Test suite commit:         4ae74cf4b9c8a947185b5e93769dcf3fa1dee47f
+Test suite local changes:  none, all 8 files match the tag
+Imported idna version:     3.15
+Imported from:             <environment>\venv\Lib\site-packages\idna
+Matches Git tag source:    yes, all 8 .py files are identical
+Python:                    3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]
+Python Unicode data:       15.0.0
+Installed packages:        colorama==0.4.6, idna==3.15, iniconfig==2.3.1, packaging==26.4, pluggy==1.7.0, Pygments==2.21.1, pytest==9.2.0
+Environment variables:     PYTHONIOENCODING=utf-8, PYTHONDONTWRITEBYTECODE=1
+pytest:                    passed 31, failed 1, errors 0, skipped 0, exit code 1
+unittest:                  passed 5654, failed 27, errors 0, skipped 575, exit code 1
+
+========================
+python -m pytest --tb=short -ra -p no:cacheprovider
+========================
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: <environment>\suite
+collected 32 items
+
+tests\test_idna.py ..........                                            [ 31%]
+tests\test_idna_codec.py .........                                       [ 59%]
+tests\test_idna_compat.py ...                                            [ 68%]
+tests\test_idna_other.py F                                               [ 71%]
+tests\test_idna_uts46.py .                                               [ 75%]
+tests\test_intranges.py ........                                         [100%]
+
+================================== FAILURES ===================================
+__________________________ OtherUTS46Tests.test_std3 __________________________
+tests\test_idna_other.py:13: in test_std3
+    self.assertRaises(idna.InvalidCodepoint, idna.uts46_remap, 'A_', std3_rules=True)
+E   AssertionError: InvalidCodepoint not raised by uts46_remap
+=========================== short test summary info ===========================
+FAILED tests/test_idna_other.py::OtherUTS46Tests::test_std3 - AssertionError:...
+======================== 1 failed, 31 passed in 0.19s =========================
+
+
+========================
+python -m unittest discover -s tests -t .
+========================
+......................F<environment>\suite\tests\test_idna_uts46.py:170: DeprecationWarning: Transitional processing has been removed from UTS #46. The transitional argument will be removed in a future version.
+  output = idna.encode(source, uts46=True, strict=True, transitional=True).decode('ascii')
+.........................................sss.s............ss.s.....ssss.......sssssss..........................................................................................................................sssssss.......sssssss..sss...............................................................................................................................................s..ss.s..ssss................s..ss..ss..s...s.s..................................ssss.s.s..............................s.s...........ssss....ss...............s................................................................ss.s....................s...........................s......................................................ss......................................ss.sFF.F...F...F.F.......................................................................s.s.s...........................ss.s..........ss.............................................ssss.ss...............................ss.s.s........................................................s.s..ssss...ss...........ssss.ssss.............................................................................................................s.s......................s..s..................s.s........s.s................................................s.s.......ss.s.................................................................sss.s.ss.s.s...........................................................ss.s..s................................................................s.s.s..................s.................................s............................................................................ss...........s.........................................................................................................ss.s.......sss.s.s.s........s.s..........................ss.s.s....................s................s.......ssssssss...sssss...s..........................sss.s.ssssss.s................ss........................................ss.s..........................................................................................................s.......................................................................................................................ssss.s..........s..s.................s...............................................s...........s.s.s.........................................................sss.s.ss...............................................................s.s.s.........................................................ss.s...........................................................................................................................ss.s....ss...s.........ss.s.s.........................................................sssss.sssssFFFF..............ss..s.....................................................................................s...............................................sss.s.ss............ss.s.......................................................FF..............ss.s.s.s.....ssss.s.s....ss........................................................................................................................................s................ss.s......................................................s..s......sss...ss..........s.......................................................................sssss..F.F...Fsssssss.....sss.s................................ssssss.s.ssssssssss.ssss.......................................ss.....s.........................s.s.s...............................................................ss.s.s.....................................................................ss.s.............................................ssssss.s.sss..........ssssss......................................................s.s.........ss........................ss.s...................................F.F....F..............ssssss.....sss............s.......................s..........................s.s.............s.s...........................................s.ss..........................................sss...ss.............ssss.sssssssss.s.sss.................s..................................................s.s....................ssssssssssss........................................................s........................................................................................................................................sssss.sssss.ss..............F.sss..F.sss...s.............ssssss.s.sss.............................................................ss..F.ss..ss...s.s........................................................ss.s.s.......................................................................ssss....ss....ss...............................................................................s.......................................................................sss.ss.............sss.ss...ss........................................................................................................................sssss.ssssssssss..................................................................................................s......................................sss.s.sssss....sssss...................s.......s..........................................................ss..s...ssss...s.........................................................ss.s................................................................sssss.sssss...............s.s...s................sss...ss......ss.s.s......ssss.s............................................s................................................................s.s...........................................................................................................................................ss.......ss...s...........................................s.s.s.s....................s.s..sss.s..s............................................................................................................ss..s........F.F.F...FF.............................................................................ss..s....................ssss...ssssss.......................................................s...s.sss..s...........................................................................................................................
+======================================================================
+FAIL: test_std3 (tests.test_idna_other.OtherUTS46Tests.test_std3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_other.py", line 13, in test_std3
+    self.assertRaises(idna.InvalidCodepoint, idna.uts46_remap, 'A_', std3_rules=True)
+AssertionError: InvalidCodepoint not raised by uts46_remap
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 860: 𞤥󠅮．ᡄႮ; 𞤥.ᡄႮ; [P1, V6]; xn--de6h.xn--mnd799a; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error 𞤥.ᡄႮ for '𞤥󠅮．ᡄႮ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 861: 𞤥󠅮.ᡄႮ; 𞤥.ᡄႮ; [P1, V6]; xn--de6h.xn--mnd799a; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error 𞤥.ᡄႮ for '𞤥󠅮.ᡄႮ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 863: 𞤃󠅮.ᡄႮ; 𞤥.ᡄႮ; [P1, V6]; xn--de6h.xn--mnd799a; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error 𞤥.ᡄႮ for '𞤃󠅮.ᡄႮ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 867: 𞤃.ᡄႮ; 𞤥.ᡄႮ; [P1, V6]; xn--de6h.xn--mnd799a; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error 𞤥.ᡄႮ for '𞤃.ᡄႮ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 871: 𞤃󠅮．ᡄႮ; 𞤥.ᡄႮ; [P1, V6]; xn--de6h.xn--mnd799a; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error 𞤥.ᡄႮ for '𞤃󠅮．ᡄႮ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 873: 𞤥.ᡄႮ; ; [P1, V6]; xn--de6h.xn--mnd799a; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error 𞤥.ᡄႮ for '𞤥.ᡄႮ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 2836: ꧐Ӏ᮪ࣶ．눵; ꧐Ӏ᮪ࣶ.눵; [P1, V6]; xn--d5a07sn4u297k.xn--2e1b; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error ꧐Ӏ᮪ࣶ.눵 for '꧐Ӏ᮪ࣶ．눵'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 2837: ꧐Ӏ᮪ࣶ．눵; ꧐Ӏ᮪ࣶ.눵; [P1, V6]; xn--d5a07sn4u297k.xn--2e1b; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error ꧐Ӏ᮪ࣶ.눵 for '꧐Ӏ᮪ࣶ．눵'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 2838: ꧐Ӏ᮪ࣶ.눵; ; [P1, V6]; xn--d5a07sn4u297k.xn--2e1b; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error ꧐Ӏ᮪ࣶ.눵 for '꧐Ӏ᮪ࣶ.눵'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 2839: ꧐Ӏ᮪ࣶ.눵; ꧐Ӏ᮪ࣶ.눵; [P1, V6]; xn--d5a07sn4u297k.xn--2e1b; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error ꧐Ӏ᮪ࣶ.눵 for '꧐Ӏ᮪ࣶ.눵'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 3071: ڹ．ᡳᅟ; ڹ.ᡳᅟ; [P1, V6]; xn--skb.xn--osd737a; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error ڹ.ᡳᅟ for 'ڹ．ᡳᅟ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 3072: ڹ.ᡳᅟ; ; [P1, V6]; xn--skb.xn--osd737a; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error ڹ.ᡳᅟ for 'ڹ.ᡳᅟ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 3432: Ⴚ.Σ; Ⴚ.σ; [P1, V6]; xn--ynd.xn--4xa; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error Ⴚ.σ for 'Ⴚ.Σ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 3434: Ⴚ.ς; ; [P1, V6]; xn--ynd.xn--3xa; ; xn--ynd.xn--4xa; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error Ⴚ.ς for 'Ⴚ.ς'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 3438: Ⴚ.σ; ; [P1, V6]; xn--ynd.xn--4xa; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error Ⴚ.σ for 'Ⴚ.σ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 3935: ςჅ。ݚ; ςჅ.ݚ; [P1, V6]; xn--3xa677d.xn--epb; ; xn--4xa477d.xn--epb; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error ςჅ.ݚ for 'ςჅ。ݚ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 3937: ΣჅ。ݚ; σჅ.ݚ; [P1, V6]; xn--4xa477d.xn--epb; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error σჅ.ݚ for 'ΣჅ。ݚ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 3942: ΣჅ.ݚ; σჅ.ݚ; [P1, V6]; xn--4xa477d.xn--epb; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error σჅ.ݚ for 'ΣჅ.ݚ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 4507: Ⴖͦ.; ; [P1, V6]; xn--hva929d.; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error Ⴖͦ. for 'Ⴖͦ.'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 4514: ࢻ.Ⴃ𞀒; ; [P1, V6]; xn--hzb.xn--bnd2938u; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error ࢻ.Ⴃ𞀒 for 'ࢻ.Ⴃ𞀒'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 4613: 攌꯭.ᢖ-Ⴘ; ; [P1, V6]; xn--p9ut19m.xn----k1g451d; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error 攌꯭.ᢖ-Ⴘ for '攌꯭.ᢖ-Ⴘ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 6028: ჁႱ6̘。ßᬃ; ჁႱ6̘.ßᬃ; [P1, V6]; xn--6-8cb555h2b.xn--zca894k; ; xn--6-8cb555h2b.xn--ss-2vq; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error ჁႱ6̘.ßᬃ for 'ჁႱ6̘。ßᬃ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 6030: ჁႱ6̘。SSᬃ; ჁႱ6̘.ssᬃ; [P1, V6]; xn--6-8cb555h2b.xn--ss-2vq; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error ჁႱ6̘.ssᬃ for 'ჁႱ6̘。SSᬃ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 6032: Ⴡⴑ6̘。Ssᬃ; Ⴡⴑ6̘.ssᬃ; [P1, V6]; xn--6-8cb306hms1a.xn--ss-2vq; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error Ⴡⴑ6̘.ssᬃ for 'Ⴡⴑ6̘。Ssᬃ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 6036: ჁႱ6̘.SSᬃ; ჁႱ6̘.ssᬃ; [P1, V6]; xn--6-8cb555h2b.xn--ss-2vq; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error ჁႱ6̘.ssᬃ for 'ჁႱ6̘.SSᬃ'
+
+======================================================================
+FAIL: runTest (tests.test_idna_uts46.TestIdnaTest.runTest)
+IdnaTestV2.txt line 6037: Ⴡⴑ6̘.Ssᬃ; Ⴡⴑ6̘.ssᬃ; [P1, V6]; xn--6-8cb306hms1a.xn--ss-2vq; ; ; 
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<environment>\suite\tests\test_idna_uts46.py", line 147, in runTest
+    self.fail('decode() did not emit required error {} for {}'.format(to_unicode, repr(source)))
+AssertionError: decode() did not emit required error Ⴡⴑ6̘.ssᬃ for 'Ⴡⴑ6̘.Ssᬃ'
+
+----------------------------------------------------------------------
+Ran 6256 tests in 0.710s
+
+FAILED (failures=27, skipped=575)
+
+ANALYSIS OF THE DIFFERENCES
+===========================
+The unittest run contains every pytest test, so there are 27 distinct failures: test_std3 (which fails in
+both runs) and 26 Unicode test vectors that only the unittest run executes.
+
+1. 26 vectors: 3.15 accepts and maps characters that 3.6 rejected, for example U+10BA, U+04C0 and U+115F.
+   All 26 fail because decode(..., uts46=True, strict=True) no longer raises an error.
+2. test_std3: uts46_remap("A_", std3_rules=True) returns "a_" instead of raising InvalidCodepoint. The 3.15
+   mapping table has no rows with the STD3 status, so std3_rules has no effect inside uts46_remap().
+   encode() and decode() still reject "a_b", in a later check.
+
+Both come from the newer Unicode mapping data, not from the CVE fixes. Upstream commit b375d27 (Implement
+Unicode 16) removed test_idna_other.py and replaced the old vector file in the same change.
+The first is an intentional behaviour change. The second is a potential regression for code that calls
+uts46_remap() directly and relies on std3_rules.
+
+575 vectors were skipped here by the suite's own rule for errors that start with "Unknown", against 485 on
+3.6. Those vectors are not evidence of compatibility.

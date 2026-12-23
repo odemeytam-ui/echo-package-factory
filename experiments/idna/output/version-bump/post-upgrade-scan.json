@@ -1,0 +1,34 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.77.0"
+  },
+  "ReportID": "01a2a31a-cfde-7cb5-a173-0ce9684bbc40",
+  "CreatedAt": "2026-12-23T15:32:53.0868329+02:00",
+  "ArtifactName": "<workspace>/idna-package-factory/idna-experiment/output/version-bump/requirements.txt",
+  "ArtifactType": "filesystem",
+  "Results": [
+    {
+      "Target": "requirements.txt",
+      "Class": "lang-pkgs",
+      "Type": "pip",
+      "Packages": [
+        {
+          "Name": "idna",
+          "Identifier": {
+            "PURL": "pkg:pypi/idna@3.15",
+            "UID": "197957a8ef3c278f"
+          },
+          "Version": "3.15",
+          "Locations": [
+            {
+              "StartLine": 1,
+              "EndLine": 1
+            }
+          ],
+          "AnalyzedBy": "pip"
+        }
+      ]
+    }
+  ]
+}

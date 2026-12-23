@@ -1,0 +1,120 @@
+{
+  "notice": "MANUAL RESEARCH, not engine output. Commits were found by reading upstream history and advisories. Patches were checked one at a time with git apply --check, never applied, built or tested.",
+  "commits": [
+    {
+      "id": "CVE-2024-3651",
+      "upstream_commit": "https://github.com/kjd/idna/commit/5beb28b9dd77912c0dd656d8b0fdba3eb80222e7",
+      "patch_file": "CVE-2024-3651-5beb28b.patch",
+      "relationship_to_cve": "Joiner-context scan now stops at the first unsuitable character; joining data regenerated to match. Merged for 3.7 by c1b3154.",
+      "checks": [
+        {
+          "base_version": "3.6",
+          "source_tag": "v3.6",
+          "source_commit": "4ae74cf4b9c8a947185b5e93769dcf3fa1dee47f",
+          "applicability": "applies_cleanly",
+          "files_in_patch": [
+            "idna/core.py",
+            "idna/idnadata.py",
+            "tools/idna-data"
+          ],
+          "conflicting_files": [],
+          "git_output": ""
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-45409",
+      "upstream_commit": "https://github.com/kjd/idna/commit/c0dda4501df5d91c3181ce6f962dc5de74e82cc1",
+      "patch_file": "CVE-2026-45409-c0dda45.patch",
+      "relationship_to_cve": "Rejects oversized domains in encode() and decode(). Released in 3.14; the commit cites GHSA-65pc-fj4g-8rjx.",
+      "checks": [
+        {
+          "base_version": "3.6",
+          "source_tag": "v3.6",
+          "source_commit": "4ae74cf4b9c8a947185b5e93769dcf3fa1dee47f",
+          "applicability": "does_not_apply",
+          "files_in_patch": [
+            "HISTORY.rst",
+            "idna/core.py",
+            "tests/test_idna.py"
+          ],
+          "conflicting_files": [
+            "HISTORY.rst",
+            "idna/core.py",
+            "tests/test_idna.py"
+          ],
+          "git_output": "error: patch failed: HISTORY.rst:3\nerror: HISTORY.rst: patch does not apply\nerror: patch failed: idna/core.py:546\nerror: idna/core.py: patch does not apply\nerror: patch failed: tests/test_idna.py:82\nerror: tests/test_idna.py: patch does not apply"
+        },
+        {
+          "base_version": "3.7",
+          "source_tag": "v3.7",
+          "source_commit": "1d365e17e10d72d0b7876316fc7b9ca0eebdd38d",
+          "applicability": "does_not_apply",
+          "files_in_patch": [
+            "HISTORY.rst",
+            "idna/core.py",
+            "tests/test_idna.py"
+          ],
+          "conflicting_files": [
+            "HISTORY.rst",
+            "idna/core.py",
+            "tests/test_idna.py"
+          ],
+          "git_output": "error: patch failed: HISTORY.rst:3\nerror: HISTORY.rst: patch does not apply\nerror: patch failed: idna/core.py:546\nerror: idna/core.py: patch does not apply\nerror: patch failed: tests/test_idna.py:82\nerror: tests/test_idna.py: patch does not apply"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-45409",
+      "upstream_commit": "https://github.com/kjd/idna/commit/e1cb465b6376f33306a26f467d197edbcd01c4b9",
+      "patch_file": "CVE-2026-45409-e1cb465.patch",
+      "relationship_to_cve": "Adds the same limit to check_label(), covering alabel(), ulabel() and the codec. Released in 3.15; the commit cites the GHSA.",
+      "checks": [
+        {
+          "base_version": "3.6",
+          "source_tag": "v3.6",
+          "source_commit": "4ae74cf4b9c8a947185b5e93769dcf3fa1dee47f",
+          "applicability": "does_not_apply",
+          "files_in_patch": [
+            "idna/core.py",
+            "tests/test_idna.py"
+          ],
+          "conflicting_files": [
+            "idna/core.py",
+            "tests/test_idna.py"
+          ],
+          "git_output": "error: patch failed: idna/core.py:352\nerror: idna/core.py: patch does not apply\nerror: patch failed: tests/test_idna.py:95\nerror: tests/test_idna.py: patch does not apply"
+        },
+        {
+          "base_version": "3.7",
+          "source_tag": "v3.7",
+          "source_commit": "1d365e17e10d72d0b7876316fc7b9ca0eebdd38d",
+          "applicability": "does_not_apply",
+          "files_in_patch": [
+            "idna/core.py",
+            "tests/test_idna.py"
+          ],
+          "conflicting_files": [
+            "idna/core.py",
+            "tests/test_idna.py"
+          ],
+          "git_output": "error: patch failed: idna/core.py:352\nerror: idna/core.py: patch does not apply\nerror: patch failed: tests/test_idna.py:95\nerror: tests/test_idna.py: patch does not apply"
+        }
+      ]
+    }
+  ],
+  "relationship_check_CVE-2024-3651": {
+    "method": "Applied each commit to a temporary 3.6 checkout on Python 3.12.10 and timed idna.encode() once on U+0628 + U+200C * 2000 + U+0628. The unpatched time is the best of 3 runs of the published 3.6 wheel. Exploratory only: no package was built and no test suite was run.",
+    "unpatched_3.6_ms": 498.5,
+    "linked_by_trivy_1d365e1": {
+      "ms": 496.7,
+      "reported_version_afterwards": "3.7",
+      "conclusion": "Release commit with no code change. It does not fix the CVE, and it would make a version-based scanner report it as fixed."
+    },
+    "researched_5beb28b": {
+      "ms": 0.0,
+      "reported_version_afterwards": "3.6",
+      "conclusion": "Removes the slow behaviour for this input."
+    }
+  }
+}
