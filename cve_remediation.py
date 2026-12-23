@@ -4,16 +4,19 @@ Version bump:        a permitted upstream release removes every detected CVE.
 Hybrid remediation:  a permitted release removes some CVEs; a simulated backport plan covers the rest.
 Simulated backport:  no permitted release helps; a simulated backport plan covers every CVE.
 
-Backport plans are proposals only. Nothing is patched or built.
+Backports are simulated: real upstream patches are downloaded and checked, but never applied or built.
 
 Usage:
     python cve_remediation.py                       run the three demonstration scenarios
     python cve_remediation.py "<allowed versions>"  run one scenario, e.g. ">=3.1.4,<4.0"
 """
 import json
+import os
+import re
 import subprocess
 import sys
 import tempfile
+import urllib.request
 from pathlib import Path
 
 import python_ecosystem as ecosystem
@@ -29,6 +32,7 @@ REPORTS = {
     "simulated_backport": OUTPUT / "backport" / "simulated-backport-report.json",
     "hybrid_remediation": OUTPUT / "hybrid" / "hybrid-remediation-report.json",
 }
+GITHUB_COMMIT = re.compile(r"(https://github\.com/[\w.-]+/[\w.-]+)/commit/([0-9a-f]{40})")
 
 
 def scan_manifest(manifest_file, scan_file):
@@ -106,7 +110,7 @@ def select_upgrade(vulnerabilities, constraint, original_manifest):
 
 
 def plan_simulated_backport(base_version, vulnerabilities):
-    """Describe the patched build still needed, with the fix evidence Trivy links to. Builds nothing."""
+    """Describe the patched build still needed, with the fix evidence Trivy links to."""
     fixes = []
     for v in vulnerabilities:
         commits = [r for r in v["references"] if "/commit/" in r]
@@ -118,15 +122,78 @@ def plan_simulated_backport(base_version, vulnerabilities):
             "advisories": [r for r in v["references"] if "/security/advisories/" in r],
             "fix_commit_reference_identified": bool(commits),
             "fix_commit_verified": False,
+            "proposed_artifact": ecosystem.backport_version(base_version),
+            "validation_status": "simulated_and_unverified",
+            "patches": [],
+            "limitation": None if commits else "No upstream fix commit was identified, so there is no patch.",
         })
     return {
         "simulated": True,
         "verified": False,
-        "notice": "SIMULATION ONLY: the proposed artifact does not exist. Linked commits were not reviewed or applied.",
+        "notice": "SIMULATION ONLY: the proposed artifact does not exist. Patches were checked, not applied or tested.",
         "base_version": base_version,
         "proposed_artifact": ecosystem.backport_version(base_version),
         "fixes_needed": fixes,
     }
+
+
+def download_patch(commit_url, patch_file):
+    """Save the unmodified upstream diff of one GitHub commit."""
+    with urllib.request.urlopen(f"{commit_url}.diff", timeout=30) as response:
+        diff = response.read()
+    if not diff.startswith(b"diff --git "):
+        raise ValueError("the response is not a diff")
+    patch_file.write_bytes(diff)
+
+
+def download_source(repository, version, folder):
+    """Clone the upstream release tag. Return an error message, or None if it worked."""
+    result = subprocess.run(
+        ["git", "-c", "core.autocrlf=false", "clone", "--quiet", "--depth", "1", "--branch", version,
+         repository, str(folder)], capture_output=True, text=True,
+        env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"})
+    return f"source {version} could not be retrieved: {result.stderr.strip()}" if result.returncode else None
+
+
+def check_patch(patch_file, source_folder):
+    """Ask git whether the patch would apply. The source is not changed."""
+    result = subprocess.run(["git", "apply", "--check", str(patch_file.resolve())],
+                            cwd=source_folder, capture_output=True, text=True)
+    diff = patch_file.read_text(encoding="utf-8", errors="replace")
+    return {
+        "applicability": "does_not_apply" if result.returncode else "applies_cleanly",
+        "files_in_patch": re.findall(r"(?m)^diff --git a/.+ b/(.+)$", diff),
+        "conflicting_files": re.findall(r"(?m)^error: (.+): (?:patch does not apply|No such file.*)$", result.stderr),
+        "git_output": result.stderr.strip(),
+    }
+
+
+def add_upstream_patches(plan, folder):
+    """Download each linked fix commit and check it against the base version. Failures are recorded."""
+    with tempfile.TemporaryDirectory() as temporary_folder:
+        sources = {}  # repository -> (folder, error), so each repository is cloned once
+        for fix in plan["fixes_needed"]:
+            for commit_url in fix["linked_commits"]:
+                patch = {"upstream_commit": commit_url, "patch_file": None, "applicability": "not_checked"}
+                fix["patches"].append(patch)
+                match = GITHUB_COMMIT.fullmatch(commit_url)
+                if not match:
+                    patch["reason"] = "only full GitHub commit links are supported"
+                    continue
+                repository, commit = match.groups()
+                patch_file = folder / f"{fix['id']}-{commit[:7]}.patch"
+                try:
+                    download_patch(commit_url, patch_file)
+                    patch["patch_file"] = patch_file.name
+                    if repository not in sources:
+                        source = Path(temporary_folder) / str(len(sources))
+                        sources[repository] = source, download_source(repository, plan["base_version"], source)
+                    source, error = sources[repository]
+                    patch.update({"reason": error} if error else check_patch(patch_file, source))
+                except (OSError, ValueError) as error:
+                    patch["reason"] = f"patch could not be retrieved or checked: {error}"
+            if fix["patches"] and all(p["applicability"] != "applies_cleanly" for p in fix["patches"]):
+                fix["limitation"] = "No linked patch was shown to apply cleanly. A real backport needs manual work."
 
 
 def decide_remediation(vulnerabilities, constraint, original_manifest):
@@ -175,6 +242,12 @@ def write_report(report):
     print(f"Resolution:         {report['resolution_type']}")
     print(f"Actual upgrade:     {upgrade['resulting_version'] if upgrade else 'none'}")
     print(f"Simulated backport: {plan['proposed_artifact'] + ' (proposed, does not exist)' if plan else 'not needed'}")
+    for fix in plan["fixes_needed"] if plan else []:
+        for patch in fix["patches"]:
+            conflicts = ", ".join(patch.get("conflicting_files", []))
+            print(f"  {fix['id']} patch: {patch['applicability']}" + (f" (conflicts: {conflicts})" if conflicts else ""))
+        if not fix["patches"]:
+            print(f"  {fix['id']} patch: none, no fix commit identified")
     print(f"Unresolved CVEs:    {', '.join(report['unresolved_vulnerabilities']) or 'none'}")
     print(f"Validation status:  {report['validation_status']}")
     print(f"Report:             {report_file.relative_to(PROJECT)}")
@@ -188,6 +261,8 @@ def main():
         report_file.parent.mkdir(parents=True, exist_ok=True)
         for name in (report_file.name, ecosystem.MANIFEST_NAME, "post-upgrade-scan.json"):
             (report_file.parent / name).unlink(missing_ok=True)
+        for old_patch in report_file.parent.glob("CVE-*.patch"):
+            old_patch.unlink()
 
     vulnerabilities = extract_vulnerabilities(scan_manifest(ORIGINAL_MANIFEST, INITIAL_SCAN))
     if not vulnerabilities:
@@ -200,13 +275,15 @@ def main():
     for constraint in sys.argv[1:] or DEMONSTRATION_CONSTRAINTS:
         report, updated_manifest = decide_remediation(vulnerabilities, constraint, ORIGINAL_MANIFEST.read_text())
         report["scanner"] = scanner
+        folder = REPORTS[report["resolution_type"]].parent
         if updated_manifest:
-            folder = REPORTS[report["resolution_type"]].parent
             updated_file = folder / ecosystem.MANIFEST_NAME
             updated_file.write_text(updated_manifest)
             final_scan = scan_manifest(updated_file, folder / "post-upgrade-scan.json")
             if list_ids(extract_vulnerabilities(final_scan)) != report["unresolved_vulnerabilities"]:
                 raise RuntimeError("The post-upgrade scan does not match the candidate evaluation.")
+        if report["simulated_backport_plan"]:
+            add_upstream_patches(report["simulated_backport_plan"], folder)
         write_report(report)
 
 

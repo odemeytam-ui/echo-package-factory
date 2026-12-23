@@ -5,10 +5,10 @@ A small proof of concept. It scans a pinned Python package (Jinja2 3.1.4) with T
 | Outcome | When | What is real |
 |---|---|---|
 | **Version bump** | A permitted release removes every detected CVE | The upgrade |
-| **Simulated backport** | No permitted release helps | Nothing; it is a plan |
-| **Hybrid remediation** | A permitted release removes some CVEs | The upgrade; the plan for the rest is simulated |
+| **Simulated backport** | No permitted release helps | The upstream patches and the check; the backport itself is simulated |
+| **Hybrid remediation** | A permitted release removes some CVEs | The upgrade; the backport for the rest is simulated |
 
-**Backport plans are proposals. No package is patched, built or tested.** CVE identifiers, fixed versions and the outcome are not hardcoded.
+**Backports are simulated.** Real upstream patches are downloaded and checked, but no package is patched, built or tested. CVE identifiers, fixed versions and the outcome are not hardcoded.
 
 ## Project structure
 
@@ -30,18 +30,20 @@ jinja2-package-factory/
     │   ├── remediation-report.json
     │   └── upstream-test-results.txt       Jinja's own tests, run manually
     ├── backport/                           SIMULATION ONLY
-    │   └── simulated-backport-report.json
+    │   ├── simulated-backport-report.json
+    │   └── CVE-*.patch                     unmodified upstream diffs, one per fix commit
     └── hybrid/                             ACTUAL upgrade + SIMULATED plan
         ├── requirements.txt
         ├── post-upgrade-scan.json
-        └── hybrid-remediation-report.json
+        ├── hybrid-remediation-report.json
+        └── CVE-*.patch
 ```
 
 ## Setup (Windows PowerShell)
 
 ```powershell
 winget install --id AquaSecurity.Trivy --exact --scope user
-winget install --id Git.MinGit --exact --scope user      # only for the upstream tests
+winget install --id Git.MinGit --exact --scope user
 ```
 
 Open a new terminal in this folder so that both are on PATH, then:
@@ -59,7 +61,7 @@ $py = "$HOME\.venvs\jinja2-factory\Scripts\python.exe"
 & $py -B cve_remediation.py ">=3.1.4,<3.1.6"     # or one constraint of your own
 ```
 
-`-B` stops Python from creating a cache folder. Each run first clears the previous scans and reports, so a failed run cannot leave an old success behind. After trying your own constraint, run the first command again to restore all reports. `upstream-test-results.txt` is not touched.
+`-B` stops Python from creating a cache folder. Each run first clears the previous scans, reports and patches, so a failed run cannot leave an old success behind. After trying your own constraint, run the first command again to restore all reports. `upstream-test-results.txt` is not touched.
 
 ## Results (23 December 2026, Trivy 0.77.0)
 
@@ -85,16 +87,38 @@ A backport can respect the customer's pin: `3.1.4+echo.1` satisfies `==3.1.4`, b
 
 Every candidate and rejection reason is recorded in the report. A failed or incomplete scan stops the program with an error, and no report is written for that constraint.
 
-### What a backport plan contains
+## Simulated backport patch
 
-For each unresolved CVE: the affected base version, the fixed upstream versions, and the commits and advisories Trivy links to. `fix_commit_reference_identified` means that Trivy's data contains a commit link. It does not mean the commit was reviewed, so `fix_commit_verified` is always `false`.
+For each unresolved CVE, the program:
+
+1. finds upstream commit links in Trivy's references
+2. downloads the commit's diff from GitHub and saves it unmodified as a `.patch` file
+3. clones the upstream source at the base version into a temporary folder
+4. runs `git apply --check`, which reports whether the patch would apply without changing anything
+
+The report records the CVE, base version, commit, patch file, result, conflicting files, git's output, proposed artifact and the status `simulated_and_unverified`.
+
+### Actual results
+
+| Base | CVE | Upstream commit | Whole patch | Security code | Conflicting files |
+|---|---|---|---|---|---|
+| 3.1.4 | CVE-2024-56201 | `767b236` | does not apply | `compiler.py`: no conflict | `CHANGES.rst`, `test_compile.py` |
+| 3.1.4 | CVE-2024-56326 | `48b0687` | does not apply | `sandbox.py`: **conflict** | `CHANGES.rst`, `sandbox.py` |
+| 3.1.4 | CVE-2025-27516 | `90457bb` | does not apply | `filters.py`: no conflict | `CHANGES.rst`, `test_security.py` |
+| 3.1.5 | CVE-2025-27516 | `90457bb` | does not apply | `filters.py`: no conflict | `CHANGES.rst` |
+
+No patch applies cleanly as a whole. In three of the four checks only the changelog or tests conflict. For CVE-2024-56326 the security code itself conflicts, so an engineer would have to adapt it. In the hybrid scenario, upgrading to 3.1.5 first leaves one patch, with only a changelog conflict.
+
+"No conflict" means only that the change fits the old file. It does not show that the fix works there.
+
+If no commit is linked, the report says so. If a patch or the source cannot be retrieved, the result is `not_checked` with the reason. `fix_commit_verified` is always `false`, because nobody has reviewed whether the linked commit is a complete fix.
 
 ## Architecture: two files, one boundary
 
-- **`cve_remediation.py`** decides *what to do*: scan, compare CVEs, choose an outcome, report.
+- **`cve_remediation.py`** decides *what to do*: scan, compare CVEs, choose an outcome, check upstream patches, report.
 - **`python_ecosystem.py`** knows *how Python works*: pip resolution, version order, constraints, `requirements.txt` parsing and coverage checks, and the `+echo.1` naming.
 
-The shared logic treats versions and constraints as plain text and asks the ecosystem module to interpret them. Trivy stays in the main file because it scans many ecosystems.
+The shared logic treats versions and constraints as plain text and asks the ecosystem module to interpret them. Trivy and the Git patch check stay in the main file because neither is specific to Python.
 
 To support npm, for example, we would write a module with the same functions for npm's rules and add a way to select it. That is a design direction and has not been built or tested. We chose plain functions over a plugin framework because there is only one ecosystem today.
 
@@ -111,6 +135,8 @@ To support npm, for example, we would write a module with the same functions for
 | `scan_manifest`, `extract_vulnerabilities` | Run Trivy and keep the fields we need |
 | `evaluate_candidate`, `select_upgrade` | Resolve, rescan and choose an upgrade |
 | `plan_simulated_backport` | Describes the fixes still needed |
+| `download_patch`, `download_source`, `check_patch` | Get the upstream diff and source, then run `git apply --check` |
+| `add_upstream_patches` | Runs those steps for each fix commit and records the results |
 | `decide_remediation` | Picks the outcome and builds the report |
 | `get_scanner_details`, `write_report`, `main` | Record scanner details, save reports and run the workflow |
 
@@ -122,7 +148,7 @@ To support npm, for example, we would write a module with the same functions for
 & $py -B -m pytest -p no:cacheprovider tests
 ```
 
-**Result: 7 passed.** They cover the full bump, simulated backport, hybrid, rejection of a candidate with a new CVE or a dependency failure, and failed or incomplete scans. They use a made-up package and do not call Trivy or pip.
+**Result: 9 passed.** They cover the full bump, simulated backport, hybrid, rejection of a candidate with a new CVE or a dependency failure, failed or incomplete scans, and whether a patch applies. They use a made-up package and need Git, but not Trivy, pip or the network.
 
 ### Upstream tests: does Jinja2 3.1.6 work?
 
@@ -149,13 +175,15 @@ Here tox builds Jinja2 and installs the pinned test dependencies, but pytest is 
 
 ## Reproducibility
 
-Each run keeps the untouched input, the raw Trivy scans, the updated requirements, every candidate evaluated, the dependency versions pip resolved, the Trivy version and the date of its database.
+Each run keeps the untouched input, the raw Trivy scans, the updated requirements, every candidate evaluated, the dependency versions pip resolved, the upstream patches and their commit links, the Trivy version and the date of its database.
 
 This lets a reviewer trace a decision. It does not guarantee the same result later: Trivy's database and PyPI both change, and package hashes are not recorded. pip's answer also depends on the Python version and operating system, which the reports do not record. The results above used Python 3.14.10 and pip 26.2.2 on Windows.
 
 ## Limitations
 
-- **Backports are plans only.** A real one needs the fixes reviewed and applied, a build, tests and a way to tell scanners it is fixed.
+- **Backports are simulated.** A real one needs the patches reviewed, adapted and applied, a build, tests and a way to tell scanners it is fixed.
+- **Each patch is checked on its own** against the clean base version, not on top of the others. Conflicts are reported, not resolved.
+- **Patch retrieval supports GitHub commit links only**, and expects the release tag to match the version number exactly.
 - **Transitive dependencies are resolved but not scanned.** MarkupSafe, for example, appears in the reports but is not checked for CVEs.
 - **Upstream tests do not guarantee customer compatibility.** They check Jinja2, not the customer's application.
 - **"Verified by rescan" means no known CVEs in Trivy's database on that date**, not that the package is free of vulnerabilities.

@@ -8,7 +8,7 @@
   "simulated_backport_plan": {
     "simulated": true,
     "verified": false,
-    "notice": "SIMULATION ONLY: the proposed artifact does not exist. Linked commits were not reviewed or applied.",
+    "notice": "SIMULATION ONLY: the proposed artifact does not exist. Patches were checked, not applied or tested.",
     "base_version": "3.1.4",
     "proposed_artifact": "3.1.4+echo.1",
     "fixes_needed": [
@@ -25,7 +25,27 @@
           "https://github.com/pallets/jinja/security/advisories/GHSA-gmj6-6f8f-6699"
         ],
         "fix_commit_reference_identified": true,
-        "fix_commit_verified": false
+        "fix_commit_verified": false,
+        "proposed_artifact": "3.1.4+echo.1",
+        "validation_status": "simulated_and_unverified",
+        "patches": [
+          {
+            "upstream_commit": "https://github.com/pallets/jinja/commit/767b23617628419ae3709ccfb02f9602ae9fe51f",
+            "patch_file": "CVE-2024-56201-767b236.patch",
+            "applicability": "does_not_apply",
+            "files_in_patch": [
+              "CHANGES.rst",
+              "src/jinja2/compiler.py",
+              "tests/test_compile.py"
+            ],
+            "conflicting_files": [
+              "CHANGES.rst",
+              "tests/test_compile.py"
+            ],
+            "git_output": "error: patch failed: CHANGES.rst:8\nerror: CHANGES.rst: patch does not apply\nerror: patch failed: tests/test_compile.py:87\nerror: tests/test_compile.py: patch does not apply"
+          }
+        ],
+        "limitation": "No linked patch was shown to apply cleanly. A real backport needs manual work."
       },
       {
         "id": "CVE-2024-56326",
@@ -40,7 +60,27 @@
           "https://github.com/pallets/jinja/security/advisories/GHSA-q2x7-8rv6-6q7h"
         ],
         "fix_commit_reference_identified": true,
-        "fix_commit_verified": false
+        "fix_commit_verified": false,
+        "proposed_artifact": "3.1.4+echo.1",
+        "validation_status": "simulated_and_unverified",
+        "patches": [
+          {
+            "upstream_commit": "https://github.com/pallets/jinja/commit/48b0687e05a5466a91cd5812d604fa37ad0943b4",
+            "patch_file": "CVE-2024-56326-48b0687.patch",
+            "applicability": "does_not_apply",
+            "files_in_patch": [
+              "CHANGES.rst",
+              "src/jinja2/sandbox.py",
+              "tests/test_security.py"
+            ],
+            "conflicting_files": [
+              "CHANGES.rst",
+              "src/jinja2/sandbox.py"
+            ],
+            "git_output": "error: patch failed: CHANGES.rst:5\nerror: CHANGES.rst: patch does not apply\nerror: patch failed: src/jinja2/sandbox.py:8\nerror: src/jinja2/sandbox.py: patch does not apply"
+          }
+        ],
+        "limitation": "No linked patch was shown to apply cleanly. A real backport needs manual work."
       },
       {
         "id": "CVE-2025-27516",
@@ -55,7 +95,27 @@
           "https://github.com/pallets/jinja/security/advisories/GHSA-cpwx-vrp4-4pq7"
         ],
         "fix_commit_reference_identified": true,
-        "fix_commit_verified": false
+        "fix_commit_verified": false,
+        "proposed_artifact": "3.1.4+echo.1",
+        "validation_status": "simulated_and_unverified",
+        "patches": [
+          {
+            "upstream_commit": "https://github.com/pallets/jinja/commit/90457bbf33b8662926ae65cdde4c4c32e756e403",
+            "patch_file": "CVE-2025-27516-90457bb.patch",
+            "applicability": "does_not_apply",
+            "files_in_patch": [
+              "CHANGES.rst",
+              "src/jinja2/filters.py",
+              "tests/test_security.py"
+            ],
+            "conflicting_files": [
+              "CHANGES.rst",
+              "tests/test_security.py"
+            ],
+            "git_output": "error: patch failed: CHANGES.rst:5\nerror: CHANGES.rst: patch does not apply\nerror: patch failed: tests/test_security.py:190\nerror: tests/test_security.py: patch does not apply"
+          }
+        ],
+        "limitation": "No linked patch was shown to apply cleanly. A real backport needs manual work."
       }
     ]
   },

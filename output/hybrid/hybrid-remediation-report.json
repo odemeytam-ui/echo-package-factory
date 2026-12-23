@@ -18,7 +18,7 @@
   "simulated_backport_plan": {
     "simulated": true,
     "verified": false,
-    "notice": "SIMULATION ONLY: the proposed artifact does not exist. Linked commits were not reviewed or applied.",
+    "notice": "SIMULATION ONLY: the proposed artifact does not exist. Patches were checked, not applied or tested.",
     "base_version": "3.1.5",
     "proposed_artifact": "3.1.5+echo.1",
     "fixes_needed": [
@@ -35,7 +35,26 @@
           "https://github.com/pallets/jinja/security/advisories/GHSA-cpwx-vrp4-4pq7"
         ],
         "fix_commit_reference_identified": true,
-        "fix_commit_verified": false
+        "fix_commit_verified": false,
+        "proposed_artifact": "3.1.5+echo.1",
+        "validation_status": "simulated_and_unverified",
+        "patches": [
+          {
+            "upstream_commit": "https://github.com/pallets/jinja/commit/90457bbf33b8662926ae65cdde4c4c32e756e403",
+            "patch_file": "CVE-2025-27516-90457bb.patch",
+            "applicability": "does_not_apply",
+            "files_in_patch": [
+              "CHANGES.rst",
+              "src/jinja2/filters.py",
+              "tests/test_security.py"
+            ],
+            "conflicting_files": [
+              "CHANGES.rst"
+            ],
+            "git_output": "error: patch failed: CHANGES.rst:5\nerror: CHANGES.rst: patch does not apply"
+          }
+        ],
+        "limitation": "No linked patch was shown to apply cleanly. A real backport needs manual work."
       }
     ]
   },

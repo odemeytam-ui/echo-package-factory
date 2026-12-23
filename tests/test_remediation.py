@@ -1,4 +1,4 @@
-"""Tests for our remediation decisions. A made-up package is used, so Trivy and pip are not called."""
+"""Tests for our remediation decisions. A made-up package is used, so Trivy, pip and the network are not needed."""
 from types import SimpleNamespace
 
 import pytest
@@ -50,6 +50,7 @@ def test_simulated_backport():
     assert plan["proposed_artifact"] == "1.0.0+echo.1"
     assert plan["simulated"] is True and plan["verified"] is False
     assert [fix["fix_commit_reference_identified"] for fix in plan["fixes_needed"]] == [True, False]
+    assert "No upstream fix commit" in plan["fixes_needed"][1]["limitation"]
     assert report["unresolved_vulnerabilities"] == ["CVE-A", "CVE-B"]
     assert report["validation_status"] == "not_verified"
 
@@ -66,6 +67,20 @@ def test_hybrid_remediation(monkeypatch):
     assert plan["proposed_artifact"] == "1.0.1+echo.1"
     assert [(fix["id"], fix["affected_base_version"]) for fix in plan["fixes_needed"]] == [("CVE-B", "1.0.1")]
     assert report["unresolved_vulnerabilities"] == ["CVE-B"]
+
+
+@pytest.mark.parametrize("source_line, expected_status, expected_conflicts", [
+    ("unsafe", "applies_cleanly", []), ("different", "does_not_apply", ["demo.py"])])
+def test_patch_applicability(tmp_path, source_line, expected_status, expected_conflicts):
+    (tmp_path / "demo.py").write_bytes(f"{source_line}\n".encode())
+    patch_file = tmp_path / "fix.patch"
+    patch_file.write_bytes(b"diff --git a/demo.py b/demo.py\n--- a/demo.py\n+++ b/demo.py\n"
+                           b"@@ -1 +1 @@\n-unsafe\n+safe\n")
+    result = cve_remediation.check_patch(patch_file, tmp_path)
+
+    assert result["applicability"] == expected_status
+    assert result["conflicting_files"] == expected_conflicts
+    assert (tmp_path / "demo.py").read_bytes() == f"{source_line}\n".encode()  # checked, never applied
 
 
 @pytest.mark.parametrize("candidate_result, expected_reason", [
