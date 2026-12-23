@@ -8,7 +8,22 @@ A small proof of concept. It scans a pinned Python package (Jinja2 3.1.4) with T
 | **Simulated backport** | No permitted release helps | The upstream patches and the check; the backport itself is simulated |
 | **Hybrid remediation** | A permitted release removes some CVEs | The upgrade; the backport for the rest is simulated |
 
-**Backports are simulated.** Real upstream patches are downloaded and checked, but no package is patched, built or tested. CVE identifiers, fixed versions and the outcome are not hardcoded.
+**The automated prototype only simulates backports.** It downloads real upstream patches and checks whether they would apply, but it does not patch, build or test a package. CVE identifiers, fixed versions and the outcome are not hardcoded.
+
+## What is in this repository
+
+| Component | What it demonstrates |
+|---|---|
+| **Automated prototype** (this folder) | CVE detection, version bump, simulated backport and hybrid remediation |
+| **[Jinja2 real backport experiment](experiments/jinja2-real-backport/README.md)** | Actual security patching and functional validation, done by hand |
+| **[idna experiment](experiments/idna/README.md)** | Generalization across Python packages, and the limits of automated fix discovery |
+
+| | |
+|---|---|
+| **Implemented and automated** | Scanning, choosing an upgrade, rescanning, dependency scan, downloading and checking patches, reports |
+| **Done by hand** | Upstream test runs, review of the fix commits, the real Jinja2 backport and its VEX file |
+| **Simulated** | The backports that the prototype proposes |
+| **Proposed for production, not built** | Automated patching, building, functional tests, human approval, signing, publishing, and other ecosystems |
 
 ## Project structure
 
@@ -18,6 +33,9 @@ jinja2-package-factory/
 ├── python_ecosystem.py                     pip, Python versions and requirements.txt
 ├── README.md
 ├── requirements-dev.txt                    packaging and pytest
+├── experiments/                            separate manual experiments, each with its own README
+│   ├── jinja2-real-backport/               real patches, tests, scans and VEX
+│   └── idna/                               the same engine on a second package
 ├── input/
 │   └── requirements.txt                    original vulnerable input, never modified
 ├── tests/
@@ -61,6 +79,18 @@ $py = "$HOME\.venvs\jinja2-factory\Scripts\python.exe"
 & $py -m pip install -r requirements-dev.txt
 ```
 
+### macOS and Linux (untested)
+
+The prototype was developed and run on Windows only. These commands should be equivalent, but have not been tried. Install Git and [Trivy](https://trivy.dev/docs/latest/getting-started/installation/) first.
+
+```bash
+python3 -m venv ~/.venvs/jinja2-factory
+py=~/.venvs/jinja2-factory/bin/python
+$py -m pip install -r requirements-dev.txt
+$py -B cve_remediation.py
+$py -B -m pytest -p no:cacheprovider tests
+```
+
 ## Run
 
 ```powershell
@@ -74,7 +104,7 @@ Run it from the folder that holds `input/requirements.txt`. Results go to `outpu
 
 ## Results (23 December 2026, Trivy 0.77.0)
 
-The Trivy database was refreshed first (updated 23 December, 13:12 UTC; scanned at 15:04 UTC). Trivy found three CVEs in Jinja2 3.1.4: CVE-2024-56201 and CVE-2024-56326 (fixed in 3.1.5) and CVE-2025-27516 (fixed in 3.1.6).
+The Trivy database was updated on 23 December at 13:12 UTC and first scanned at 15:04 UTC. The files in `output/` were generated again at 22:43 UTC with the same database, to add the [status fields](#what-the-statuses-mean). Everything else in the reports stayed the same. Trivy found three CVEs in Jinja2 3.1.4: CVE-2024-56201 and CVE-2024-56326 (fixed in 3.1.5) and CVE-2025-27516 (fixed in 3.1.6).
 
 | | A. Version bump | B. Simulated backport | C. Hybrid |
 |---|---|---|---|
@@ -85,12 +115,28 @@ The Trivy database was refreshed first (updated 23 December, 13:12 UTC; scanned 
 | Upgrade confirmed by rescan | yes | not applicable | yes |
 | Resolved dependencies scanned | Jinja2 3.1.6, MarkupSafe 3.0.4 | not applicable | Jinja2 3.1.5, MarkupSafe 3.0.4 |
 | CVEs in dependencies | none | not applicable | none |
+| Eligible for release | **no**, not functionally tested by the prototype | **no** | **no** |
 
 **Compared with the previous database (22 December):** the same three CVEs, the same fixed versions and the same decisions. Only the reference links for CVE-2025-27516 changed.
 
 **Dependency tree:** after each upgrade, the exact versions pip resolved are scanned together. The report lists CVEs in Jinja2 separately from CVEs in its dependencies. Nothing was left unscanned.
 
 A backport can respect the customer's pin: `3.1.4+echo.1` satisfies `==3.1.4`, because Python ignores a local suffix when the constraint has none.
+
+## What the statuses mean
+
+Removing the CVEs from one package is not the same as being ready to release. Each report therefore answers four separate questions:
+
+| Field | Values | Question |
+|---|---|---|
+| `remediation_status` | `target_package_verified_by_rescan`, `partially_remediated` (hybrid), `not_remediated` (simulated backport) | Are the CVEs gone from the vulnerable package itself? |
+| `dependency_validation_status` | `no_known_vulnerabilities`, `vulnerabilities_found`, `failed_or_incomplete`, `not_performed` | Are the packages it pulls in clean? |
+| `functional_validation_status` | `not_performed` | Did the prototype test that it works? It never does |
+| `release_eligible` | `false` | Can it be released? `release_blockers` lists every reason why not |
+
+**The prototype never marks anything as eligible for release**, not even a clean version bump, because it runs no functional tests. Unresolved CVEs, a simulated backport, CVEs in dependencies and an incomplete dependency scan are each listed as a further blocker.
+
+The upstream test runs described below were done by hand. They are separate evidence and do not change these fields. In production, a test stage and an approval step would.
 
 ## How a version is chosen
 
@@ -138,7 +184,9 @@ A linked commit may only change a version number (see [Lessons from idna](#lesso
 | CVE-2024-56326 | `48b0687` | `test_indirect_call` | fails | passes | passes |
 | CVE-2025-27516 | `90457bb` | `test_attr_filter` | **passes** | fails | passes |
 
-**The last row matters for backporting.** Trivy lists 3.1.4 as affected by CVE-2025-27516, but this test passes there. The fix for CVE-2024-56326 removed an older check that blocked this attack. Backporting that fix alone could therefore open a new hole, so the two belong together. One passing test does not prove that 3.1.4 is unaffected.
+**The last row matters for backporting.** Trivy lists 3.1.4 as affected by CVE-2025-27516, but this test passes there. The fix for CVE-2024-56326 removed an older check that blocked this attack. Backporting that fix alone could therefore open a new hole, so the two belong together. The [real backport experiment](experiments/jinja2-real-backport/README.md) confirmed this. One passing test does not prove that 3.1.4 is unaffected.
+
+**A note on `90457bb`:** some sources cite `065334d` for CVE-2025-27516. That is the commit with the change, and `90457bb` is the merge commit that brought it into Jinja. Their diffs are identical. The prototype uses `90457bb` because Trivy links it.
 
 The review confirms relevance only. It does not show that a fix is complete or works on an older version. Details are in `output/backport/fix-reference-review.json`.
 
@@ -168,6 +216,7 @@ To support npm, for example, we would write a module with the same functions for
 | `download_patch`, `find_source_tag`, `download_source`, `check_patch` | Get the upstream diff and source, then run `git apply --check` |
 | `add_upstream_patches` | Runs those steps for each fix commit and records the results |
 | `decide_remediation` | Picks the outcome and builds the report |
+| `assess_release` | Records the dependency result and what blocks a release |
 | `get_scanner_details`, `write_report`, `main` | Record scanner details, save reports and run the workflow |
 
 ## Tests
@@ -178,7 +227,13 @@ To support npm, for example, we would write a module with the same functions for
 & $py -B -m pytest -p no:cacheprovider tests
 ```
 
-**Result: 15 passed.** They cover the full bump, simulated backport, hybrid, rejection of a candidate with a new CVE or a dependency failure, failed or incomplete scans, whether a patch applies, release tag names, reading pip's report, and the dependency scan. They use a made-up package and need Git, but not Trivy, pip or the network.
+**Result: 20 passed.** They cover:
+
+- **Decisions:** full bump, simulated backport, hybrid, and rejection of a candidate with a new CVE or a dependency failure
+- **Statuses:** a CVE in a dependency, an incomplete dependency scan and unresolved CVEs each block release, and so does the missing functional validation of a clean bump
+- **Tools:** failed or incomplete scans, whether a patch applies, release tag names, reading pip's report, and the dependency scan
+
+They use a made-up package and need Git, but not Trivy, pip or the network.
 
 ### Upstream tests: do the upgraded versions work?
 
@@ -227,19 +282,29 @@ Pop-Location
 
 Jinja's CI starts the same tests through `tox`. Here they are started with `python -m pytest`, because Windows Smart App Control blocked the unsigned `pytest.exe` launcher.
 
-**Simulated backports have no functional validation.** `3.1.4+echo.1` and `3.1.5+echo.1` were never patched or built, so there is nothing to test.
+**The prototype's simulated backports have no functional validation.** `3.1.4+echo.1` and `3.1.5+echo.1` were never patched or built, so there is nothing to test. A real backport of 3.1.4 was built and tested by hand, under a different name, in the experiment below.
+
+## Real backport of Jinja2 3.1.4
+
+In a separate manual experiment, the three fixes were applied to 3.1.4 and built as `3.1.4+backport.1`:
+
+| | Original 3.1.4 | Upgrade to 3.1.6 | Real backport |
+|---|---|---|---|
+| Original 3.1.4 test suite | 851 of 851 | 847 of 851 | 851 of 851 |
+| Upstream security tests | 1 of 3 | 3 of 3 | 3 of 3 |
+| Additional attack cases blocked | 6 of 32 | 32 of 32 | 32 of 32 |
+
+One patch needed a manual change. Trivy still reports the three CVEs for this build, because it compares version numbers; a VEX file tells it that they are fixed. The patches, tests, scans and a script that rebuilds the wheel are in [experiments/jinja2-real-backport](experiments/jinja2-real-backport/README.md).
+
+The name matters: Trivy treats `+echo.N` as Echo's official patched packages and does not report public CVEs for it. A scan of a package with the prototype's proposed name would therefore look clean even if nothing had been fixed.
 
 ## Lessons from idna
 
-As a supplementary check, the same engine was run on a second package, idna 3.6, in a separate experiment that is not part of this repository. It chose the correct outcome in all three scenarios without any idna-specific code: upgrade to 3.15, hybrid with 3.7, or a simulated backport.
+The same engine was run on a second package, idna 3.6. It chose the correct outcome in all three scenarios without any idna-specific code: upgrade to 3.15, hybrid with 3.7, or a simulated backport. The run also exposed two generic problems, which are fixed here: release tags named like `v3.7`, and reading pip's report as UTF-8.
 
-It also exposed problems, and the generic fixes are now included here:
+**The main lesson is about fix references.** For one CVE, Trivy linked a commit that only changed the changelog, licence year and version number. Its patch applied cleanly but fixed nothing. For the other CVE it linked no commit. Choosing upgrades carried over well; finding backport patches still needs human review.
 
-- **Release tags** can be named `3.1.4` or `v3.7`. Both are found, and the report records the tag and commit used.
-- **pip's report** is read as UTF-8 from a file. Reading it from the console crashed on some Windows language settings.
-- **Input and output** folders belong to the package being checked, and several constraints can be given.
-
-**The main lesson is about fix references.** For one idna CVE, Trivy linked a commit that only changed the changelog, licence year and version number. Its patch applied cleanly but fixed nothing. For the other CVE it linked no commit. Choosing upgrades carried over well; finding backport patches still needs human review.
+The evidence is in [experiments/idna](experiments/idna/README.md).
 
 ## Reproducibility
 
@@ -247,14 +312,19 @@ Each run keeps the untouched input, the raw Trivy scans, the updated requirement
 
 This lets a reviewer trace a decision. It does not guarantee the same result later: Trivy's database and PyPI both change, and package hashes are not recorded. pip's answer also depends on the Python version and operating system, which the reports do not record. The results above used Python 3.14.10 and pip 26.2.2 on Windows.
 
+**Redacted paths:** personal folder names in the recorded logs and scans were replaced with `<home>`, `<workspace>` and `<temp>`. Nothing else in those files was changed: results, versions, timestamps and hashes are as recorded. If you run the prototype yourself, Trivy writes your own folder path into the new scan files.
+
+The experiments keep their original results and are not regenerated when the database changes. Each README explains how to repeat the experiment in a separate folder.
+
 ## Limitations
 
-- **Backports are simulated.** A real one needs the patches reviewed, adapted and applied, a build, tests and a way to tell scanners it is fixed.
+- **The prototype's backports are simulated.** The manual experiment shows what a real one needs: patches reviewed, adapted and applied, a build, tests and a way to tell scanners it is fixed.
+- **The prototype does not run functional tests**, so it cannot show that an upgrade is ready for production.
 - **Each patch is checked on its own** against the clean base version, not on top of the others. Conflicts are reported, not resolved.
 - **Patch retrieval supports GitHub commit links only**, and expects a release tag named like `3.1.4` or `v3.1.4`.
 - **Linked commits are not judged automatically.** The program cannot tell a security fix from a version bump; the review here was done by hand.
-- **The dependency scan covers the versions pip resolves on this machine today.** A customer's environment may contain others. It does not change which upgrade is chosen.
+- **The dependency scan covers the versions pip resolves on this machine today.** A customer's environment may contain others. It can block a release, but it does not change which upgrade is chosen.
 - **Upstream tests do not guarantee compatibility.** They validate Jinja2 only within what they cover, not full backward compatibility or the customer's application.
-- **"Verified by rescan" means no known CVEs in Trivy's database on that date**, not that the package is free of vulnerabilities.
+- **`target_package_verified_by_rescan` means no known CVEs in Trivy's database on that date**, not that the package is free of vulnerabilities.
 - **Every requirement must be pinned as `name==version`, and only one vulnerable package is handled at a time.**
 - **Candidates come from the fixed versions Trivy lists**, not from every release on PyPI, and pip considers prebuilt wheels only.
