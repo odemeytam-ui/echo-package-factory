@@ -11,7 +11,15 @@ A small prototype that scans a pinned Python package (Jinja2 3.1.4) with Trivy a
 
 ## Key results
 
-Trivy found three CVEs in Jinja2 3.1.4. CVE-2024-56201 and CVE-2024-56326 are fixed in 3.1.5, and CVE-2025-27516 in 3.1.6. The customer's constraint decides the outcome:
+Trivy found three CVEs in Jinja2 3.1.4:
+
+| CVE | Fixed in | Upstream fix | What the fix does |
+|---|---|---|---|
+| CVE-2024-56201 | 3.1.5 | [`767b236`](https://github.com/pallets/jinja/commit/767b23617628419ae3709ccfb02f9602ae9fe51f) | Escapes curly braces in template names before they reach generated code |
+| CVE-2024-56326 | 3.1.5 | [`48b0687`](https://github.com/pallets/jinja/commit/48b0687e05a5466a91cd5812d604fa37ad0943b4) | Sandboxes indirect calls to `str.format` |
+| CVE-2025-27516 | 3.1.6 | [`90457bb`](https://github.com/pallets/jinja/commit/90457bbf33b8662926ae65cdde4c4c32e756e403) | Makes the `attr` filter go through the sandbox check |
+
+The customer's constraint decides the outcome:
 
 | | Version bump | Hybrid | Simulated backport |
 |---|---|---|---|
@@ -59,7 +67,37 @@ $py = "$HOME\.venvs\jinja2-factory\Scripts\python.exe"
 
 The program reads `input/requirements.txt` and writes to `output/`, both in the current folder. Each run replaces the previous scans and reports. To keep the recorded ones, copy `input/` to another folder and run it from there.
 
-**macOS and Linux (untested):** install Git and [Trivy](https://trivy.dev/docs/latest/getting-started/installation/), set `py=~/.venvs/jinja2-factory/bin/python` after creating the environment with `python3 -m venv ~/.venvs/jinja2-factory`, and run the same Python commands with `$py` instead of `& $py`.
+### macOS and Linux (untested)
+
+The prototype was developed and run on Windows only. These commands should be equivalent, but have not been tried. Install Git and [Trivy](https://trivy.dev/docs/latest/getting-started/installation/) first.
+
+```bash
+python3 -m venv ~/.venvs/jinja2-factory
+py=~/.venvs/jinja2-factory/bin/python
+$py -m pip install -r requirements-dev.txt
+$py -B cve_remediation.py
+$py -B -m pytest -p no:cacheprovider tests
+```
+
+## Project structure
+
+```text
+echo-package-factory/
+├── cve_remediation.py          scanning, decisions and reports
+├── python_ecosystem.py         pip, Python versions and requirements.txt
+├── requirements-dev.txt        packaging and pytest
+├── input/
+│   └── requirements.txt        original vulnerable input, never modified
+├── tests/
+│   └── test_remediation.py     unit tests of the prototype
+├── output/                     prototype reports, scans and upstream test results
+│   ├── version-bump/           actual upgrade to 3.1.6
+│   ├── hybrid/                 actual upgrade to 3.1.5, simulated backport for the rest
+│   └── backport/               simulation only
+└── experiments/                separate experiments, each with its own README
+    ├── jinja2-real-backport/   real patches, tests, scans and VEX, done by hand
+    └── idna/                   the same prototype on a second package
+```
 
 ## Architecture
 
@@ -70,7 +108,16 @@ The program reads `input/requirements.txt` and writes to `output/`, both in the 
 
 **How a version is chosen:** the program tries the fixed versions that Trivy lists, smallest first. It rejects any version that is outside the constraint, that pip cannot resolve, or that adds a new CVE or removes none. It stops at the first version with no CVEs left, or takes the one with the fewest. CVEs that remain go into a simulated backport plan.
 
-**The simulated backport** downloads the upstream fix commits that Trivy links and runs `git apply --check` against the source. None of the patches applied cleanly as a whole, mostly because of changelog and test conflicts. Details are in the [backport report](output/backport/simulated-backport-report.json).
+**The simulated backport** downloads the upstream fix commits that Trivy links and runs `git apply --check` against the source. None of the patches applied cleanly as a whole:
+
+| Base | CVE | Security code | Conflicting files |
+|---|---|---|---|
+| 3.1.4 | CVE-2024-56201 | `compiler.py`: no conflict | `CHANGES.rst`, `test_compile.py` |
+| 3.1.4 | CVE-2024-56326 | `sandbox.py`: **conflict** | `CHANGES.rst`, `sandbox.py` |
+| 3.1.4 | CVE-2025-27516 | `filters.py`: no conflict | `CHANGES.rst`, `test_security.py` |
+| 3.1.5 | CVE-2025-27516 | `filters.py`: no conflict | `CHANGES.rst` |
+
+"No conflict" means only that the change fits the old file, not that the fix works there. Details are in the [backport](output/backport/simulated-backport-report.json) and [hybrid](output/hybrid/hybrid-remediation-report.json) reports.
 
 **Adding an ecosystem** such as npm should mean writing another module like `python_ecosystem.py`, plus a way to select it. This is a design direction. It has not been built or tested.
 
