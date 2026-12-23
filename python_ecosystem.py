@@ -49,13 +49,15 @@ def resolve_dependencies(manifest):
     with tempfile.TemporaryDirectory() as folder:
         manifest_file = Path(folder) / MANIFEST_NAME
         manifest_file.write_text(manifest)
+        report_file = Path(folder) / "report.json"  # pip writes it as UTF-8; console output may use another encoding
         result = subprocess.run(
             [sys.executable, "-m", "pip", "install", "--dry-run", "--ignore-installed", "--quiet",
-             "--disable-pip-version-check", "--only-binary=:all:", "--report", "-", "-r", str(manifest_file)],
-            capture_output=True, text=True)
-    if "from versions: none" in result.stderr:  # index unreachable: says nothing about compatibility
-        raise RuntimeError(f"pip could not query the package index: {result.stderr.strip()}")
-    if result.returncode != 0:
-        return None, result.stderr.strip()
-    packages = [item["metadata"] for item in json.loads(result.stdout)["install"]]
+             "--disable-pip-version-check", "--only-binary=:all:", "--report", str(report_file),
+             "-r", str(manifest_file)], capture_output=True, text=True, errors="replace")
+        if "from versions: none" in result.stderr:  # index unreachable: says nothing about compatibility
+            raise RuntimeError(f"pip could not query the package index: {result.stderr.strip()}")
+        if result.returncode != 0:
+            return None, result.stderr.strip()
+        report = json.loads(report_file.read_text(encoding="utf-8"))
+    packages = [item["metadata"] for item in report["install"]]
     return [f"{p['name']}=={p['version']}" for p in packages], None

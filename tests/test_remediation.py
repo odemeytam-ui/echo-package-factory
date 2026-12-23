@@ -1,9 +1,12 @@
 """Tests for our remediation decisions. A made-up package is used, so Trivy, pip and the network are not needed."""
+import subprocess
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 import cve_remediation
+import python_ecosystem
 
 MANIFEST = "demo==1.0.0\n"
 
@@ -83,6 +86,23 @@ def test_patch_applicability(tmp_path, source_line, expected_status, expected_co
     assert (tmp_path / "demo.py").read_bytes() == f"{source_line}\n".encode()  # checked, never applied
 
 
+@pytest.mark.parametrize("tags, expected_tag", [
+    (["1.0.0"], "1.0.0"), (["v1.0.0"], "v1.0.0"), (["v1.0.0", "1.0.0"], "1.0.0"), (["v1.0.01", "x/1.0.0"], None),
+], ids=["plain", "v_prefix", "exact_preferred", "no_match"])
+def test_source_tag(tmp_path, tags, expected_tag):
+    def git(*arguments):
+        subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.com",
+                        *arguments], check=True, capture_output=True)
+    git("init", "--quiet")
+    git("commit", "--quiet", "--allow-empty", "-m", "release")
+    for tag in tags:
+        git("tag", tag)
+    tag, error = cve_remediation.find_source_tag(str(tmp_path), "1.0.0")
+
+    assert tag == expected_tag
+    assert (error is None) == (expected_tag is not None)
+
+
 @pytest.mark.parametrize("candidate_result, expected_reason", [
     ([vulnerability("CVE-NEW", "1.0.3", "1.0.1")], "introduces new CVEs"),
     ("version conflict", "dependencies could not be resolved"),
@@ -95,6 +115,32 @@ def test_unsafe_candidate_is_rejected(monkeypatch, candidate_result, expected_re
     assert report["resolution_type"] == "simulated_backport"
     assert report["simulated_backport_plan"]["base_version"] == "1.0.0"
     assert updated_manifest is None
+
+
+def test_dependency_tree_scan(monkeypatch):
+    in_dependency = {**CVE_B, "package": "helper"}
+    monkeypatch.setattr(cve_remediation, "scan_manifest", lambda *files: None)
+    monkeypatch.setattr(cve_remediation, "extract_vulnerabilities", lambda scan: [CVE_A, in_dependency])
+    result = cve_remediation.scan_resolved_dependencies("Demo", ["demo==1.0.0", "helper==2.0"], None)
+    assert result["package_vulnerabilities"] == [CVE_A]
+    assert result["dependency_vulnerabilities"] == [in_dependency]
+
+    def incomplete_scan(*files):
+        raise RuntimeError("Incomplete scan")
+    monkeypatch.setattr(cve_remediation, "scan_manifest", incomplete_scan)
+    result = cve_remediation.scan_resolved_dependencies("Demo", ["demo==1.0.0", "helper==2.0"], None)
+    assert result["status"] == "failed_or_incomplete"
+    assert result["not_scanned"] == ["demo==1.0.0", "helper==2.0"]
+
+
+def test_pip_report_is_read_as_utf8(monkeypatch):
+    def fake_pip(command, **kwargs):
+        report = '{"install": [{"metadata": {"name": "demo", "version": "1.0.0", "description": "\u201cquoted\u201d"}}]}'
+        Path(command[command.index("--report") + 1]).write_text(report, encoding="utf-8")
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+    monkeypatch.setattr(python_ecosystem.subprocess, "run", fake_pip)
+
+    assert python_ecosystem.resolve_dependencies(MANIFEST) == (["demo==1.0.0"], None)
 
 
 @pytest.mark.parametrize("exit_code, expected_error", [(1, "Trivy scan failed"), (0, "Incomplete scan")])

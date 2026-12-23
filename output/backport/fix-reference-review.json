@@ -1,0 +1,106 @@
+{
+  "type": "manual_review",
+  "reviewed_on": "2026-12-23",
+  "scope": "Checks that each linked commit is relevant to its CVE. It does not verify that the fix is complete, or that it works on an older version.",
+  "regression_test_method": "The three tests from the 3.1.6 tag, unmodified, run with Python 3.12.10 against the PyPI wheels of 3.1.4, 3.1.5 and 3.1.6.",
+  "reviews": [
+    {
+      "id": "CVE-2024-56201",
+      "advisory": "GHSA-gmj6-6f8f-6699",
+      "upstream_commit": "https://github.com/pallets/jinja/commit/767b23617628419ae3709ccfb02f9602ae9fe51f",
+      "review_status": "relevant_security_change",
+      "evidence": {
+        "security_file_changed": "src/jinja2/compiler.py",
+        "change": "Escapes curly braces in the template name before it is placed in generated f-string code.",
+        "advisory_cited_in_commit": true,
+        "regression_test_added_by_commit": "tests/test_compile.py::test_undefined_import_curly_name",
+        "regression_test_result_by_released_version": {
+          "3.1.4": "failed",
+          "3.1.5": "passed",
+          "3.1.6": "passed"
+        }
+      },
+      "note": null,
+      "patch_checks": [
+        {
+          "base_version": "3.1.4",
+          "patch_file": "output/backport/CVE-2024-56201-767b236.patch",
+          "applicability": "does_not_apply",
+          "conflicting_files": [
+            "CHANGES.rst",
+            "tests/test_compile.py"
+          ]
+        }
+      ],
+      "backport_verified": false
+    },
+    {
+      "id": "CVE-2024-56326",
+      "advisory": "GHSA-q2x7-8rv6-6q7h",
+      "upstream_commit": "https://github.com/pallets/jinja/commit/48b0687e05a5466a91cd5812d604fa37ad0943b4",
+      "review_status": "relevant_security_change",
+      "evidence": {
+        "security_file_changed": "src/jinja2/sandbox.py",
+        "change": "Wraps str.format when it is accessed, so indirect calls are sandboxed too.",
+        "advisory_cited_in_commit": true,
+        "regression_test_added_by_commit": "tests/test_security.py::TestStringFormatMap::test_indirect_call",
+        "regression_test_result_by_released_version": {
+          "3.1.4": "failed",
+          "3.1.5": "passed",
+          "3.1.6": "passed"
+        }
+      },
+      "note": "This commit also removes the older check inside SandboxedEnvironment.call(). See CVE-2025-27516.",
+      "patch_checks": [
+        {
+          "base_version": "3.1.4",
+          "patch_file": "output/backport/CVE-2024-56326-48b0687.patch",
+          "applicability": "does_not_apply",
+          "conflicting_files": [
+            "CHANGES.rst",
+            "src/jinja2/sandbox.py"
+          ]
+        }
+      ],
+      "backport_verified": false
+    },
+    {
+      "id": "CVE-2025-27516",
+      "advisory": "GHSA-cpwx-vrp4-4pq7",
+      "upstream_commit": "https://github.com/pallets/jinja/commit/90457bbf33b8662926ae65cdde4c4c32e756e403",
+      "review_status": "relevant_security_change",
+      "evidence": {
+        "security_file_changed": "src/jinja2/filters.py",
+        "change": "Makes the |attr filter use the environment's own attribute lookup, so the sandbox check applies.",
+        "advisory_cited_in_commit": true,
+        "regression_test_added_by_commit": "tests/test_security.py::TestStringFormatMap::test_attr_filter",
+        "regression_test_result_by_released_version": {
+          "3.1.4": "passed",
+          "3.1.5": "failed",
+          "3.1.6": "passed"
+        }
+      },
+      "note": "Trivy lists 3.1.4 as affected, but this one test passes there because call() still checks str.format. This does not prove 3.1.4 is unaffected. It does mean that backporting the CVE-2024-56326 fix without this one could expose this path.",
+      "patch_checks": [
+        {
+          "base_version": "3.1.4",
+          "patch_file": "output/backport/CVE-2025-27516-90457bb.patch",
+          "applicability": "does_not_apply",
+          "conflicting_files": [
+            "CHANGES.rst",
+            "tests/test_security.py"
+          ]
+        },
+        {
+          "base_version": "3.1.5",
+          "patch_file": "output/hybrid/CVE-2025-27516-90457bb.patch",
+          "applicability": "does_not_apply",
+          "conflicting_files": [
+            "CHANGES.rst"
+          ]
+        }
+      ],
+      "backport_verified": false
+    }
+  ]
+}

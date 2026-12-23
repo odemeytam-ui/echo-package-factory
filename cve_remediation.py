@@ -6,9 +6,9 @@ Simulated backport:  no permitted release helps; a simulated backport plan cover
 
 Backports are simulated: real upstream patches are downloaded and checked, but never applied or built.
 
-Usage:
-    python cve_remediation.py                       run the three demonstration scenarios
-    python cve_remediation.py "<allowed versions>"  run one scenario, e.g. ">=3.1.4,<4.0"
+Usage, from a folder that contains input/requirements.txt:
+    python cve_remediation.py                           run the three demonstration scenarios
+    python cve_remediation.py "<allowed versions>" ...  run one scenario per constraint, e.g. ">=3.1.4,<4.0"
 """
 import json
 import os
@@ -23,7 +23,7 @@ import python_ecosystem as ecosystem
 
 DEMONSTRATION_CONSTRAINTS = [">=3.1.4,<4.0", "==3.1.4", ">=3.1.4,<3.1.6"]
 
-PROJECT = Path(__file__).resolve().parent
+PROJECT = Path.cwd()  # each package keeps its own input and output folders
 OUTPUT = PROJECT / "output"
 ORIGINAL_MANIFEST = PROJECT / "input" / ecosystem.MANIFEST_NAME  # read only, never written
 INITIAL_SCAN = OUTPUT / "initial-scan.json"
@@ -74,6 +74,24 @@ def evaluate_candidate(manifest):
         manifest_file.write_text(manifest)
         scan = scan_manifest(manifest_file, Path(folder) / "scan.json")
     return dependencies, extract_vulnerabilities(scan), None
+
+
+def scan_resolved_dependencies(package, dependencies, scan_file):
+    """Scan the exact versions resolved for an upgrade, including transitive dependencies."""
+    result = {"status": "complete", "scanned_packages": dependencies, "not_scanned": [],
+              "package_vulnerabilities": [], "dependency_vulnerabilities": []}
+    with tempfile.TemporaryDirectory() as folder:
+        manifest_file = Path(folder) / ecosystem.MANIFEST_NAME
+        manifest_file.write_text("\n".join(dependencies) + "\n")
+        try:
+            vulnerabilities = extract_vulnerabilities(scan_manifest(manifest_file, scan_file))
+        except RuntimeError as error:  # do not let an incomplete scan look clean
+            return {**result, "status": "failed_or_incomplete", "scanned_packages": [],
+                    "not_scanned": dependencies, "reason": str(error)}
+    for v in vulnerabilities:
+        kind = "package" if v["package"].lower() == package.lower() else "dependency"
+        result[f"{kind}_vulnerabilities"].append(v)
+    return result
 
 
 def select_upgrade(vulnerabilities, constraint, original_manifest):
@@ -146,13 +164,34 @@ def download_patch(commit_url, patch_file):
     patch_file.write_bytes(diff)
 
 
+def run_git(*arguments):
+    return subprocess.run(["git", *arguments], capture_output=True, text=True,
+                          env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"})
+
+
+def find_source_tag(repository, version):
+    """Return (release tag, error). Projects name tags either 3.1.4 or v3.1.4; an exact match is preferred."""
+    names = [version, f"v{version}"]
+    result = run_git("ls-remote", "--tags", repository, *(f"refs/tags/{name}" for name in names))
+    if result.returncode:
+        return None, f"tags could not be listed: {result.stderr.strip()}"
+    published = {line.split("\t")[1] for line in result.stdout.splitlines()}
+    for name in names:
+        if f"refs/tags/{name}" in published:
+            return name, None
+    return None, f"no upstream tag named {' or '.join(names)}"
+
+
 def download_source(repository, version, folder):
-    """Clone the upstream release tag. Return an error message, or None if it worked."""
-    result = subprocess.run(
-        ["git", "-c", "core.autocrlf=false", "clone", "--quiet", "--depth", "1", "--branch", version,
-         repository, str(folder)], capture_output=True, text=True,
-        env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"})
-    return f"source {version} could not be retrieved: {result.stderr.strip()}" if result.returncode else None
+    """Clone the upstream release tag. Return ({source_tag, source_commit}, error)."""
+    tag, error = find_source_tag(repository, version)
+    if error:
+        return {}, f"source {version} could not be retrieved: {error}"
+    result = run_git("-c", "core.autocrlf=false", "clone", "--quiet", "--depth", "1", "--branch", tag,
+                     repository, str(folder))
+    if result.returncode:
+        return {}, f"source {version} could not be retrieved: {result.stderr.strip()}"
+    return {"source_tag": tag, "source_commit": run_git("-C", str(folder), "rev-parse", "HEAD").stdout.strip()}, None
 
 
 def check_patch(patch_file, source_folder):
@@ -171,7 +210,7 @@ def check_patch(patch_file, source_folder):
 def add_upstream_patches(plan, folder):
     """Download each linked fix commit and check it against the base version. Failures are recorded."""
     with tempfile.TemporaryDirectory() as temporary_folder:
-        sources = {}  # repository -> (folder, error), so each repository is cloned once
+        sources = {}  # repository -> (folder, origin, error), so each repository is cloned once
         for fix in plan["fixes_needed"]:
             for commit_url in fix["linked_commits"]:
                 patch = {"upstream_commit": commit_url, "patch_file": None, "applicability": "not_checked"}
@@ -187,9 +226,9 @@ def add_upstream_patches(plan, folder):
                     patch["patch_file"] = patch_file.name
                     if repository not in sources:
                         source = Path(temporary_folder) / str(len(sources))
-                        sources[repository] = source, download_source(repository, plan["base_version"], source)
-                    source, error = sources[repository]
-                    patch.update({"reason": error} if error else check_patch(patch_file, source))
+                        sources[repository] = source, *download_source(repository, plan["base_version"], source)
+                    source, origin, error = sources[repository]
+                    patch.update({"reason": error} if error else {**origin, **check_patch(patch_file, source)})
                 except (OSError, ValueError) as error:
                     patch["reason"] = f"patch could not be retrieved or checked: {error}"
             if fix["patches"] and all(p["applicability"] != "applies_cleanly" for p in fix["patches"]):
@@ -241,6 +280,10 @@ def write_report(report):
     print(f"\nAllowed versions:   {report['version_constraint']}")
     print(f"Resolution:         {report['resolution_type']}")
     print(f"Actual upgrade:     {upgrade['resulting_version'] if upgrade else 'none'}")
+    if upgrade:
+        tree = upgrade["dependency_tree_scan"]
+        print(f"Dependency tree:    scan {tree['status']}, {len(tree['scanned_packages'])} packages scanned, "
+              f"{len(tree['dependency_vulnerabilities'])} CVEs in dependencies")
     print(f"Simulated backport: {plan['proposed_artifact'] + ' (proposed, does not exist)' if plan else 'not needed'}")
     for fix in plan["fixes_needed"] if plan else []:
         for patch in fix["patches"]:
@@ -254,24 +297,25 @@ def write_report(report):
 
 
 def main():
-    if len(sys.argv) > 2:
+    if not ORIGINAL_MANIFEST.is_file():
         sys.exit(__doc__)
     INITIAL_SCAN.unlink(missing_ok=True)  # a failed run must not leave old results behind
     for report_file in REPORTS.values():
         report_file.parent.mkdir(parents=True, exist_ok=True)
-        for name in (report_file.name, ecosystem.MANIFEST_NAME, "post-upgrade-scan.json"):
+        for name in (report_file.name, ecosystem.MANIFEST_NAME, "post-upgrade-scan.json", "dependency-tree-scan.json"):
             (report_file.parent / name).unlink(missing_ok=True)
         for old_patch in report_file.parent.glob("CVE-*.patch"):
             old_patch.unlink()
 
-    vulnerabilities = extract_vulnerabilities(scan_manifest(ORIGINAL_MANIFEST, INITIAL_SCAN))
+    initial_scan = scan_manifest(ORIGINAL_MANIFEST, INITIAL_SCAN)
+    vulnerabilities = extract_vulnerabilities(initial_scan)
     if not vulnerabilities:
         print("Scan completed: no known vulnerabilities, nothing to resolve.")
         return
     print(f"Found in {vulnerabilities[0]['package']} {vulnerabilities[0]['installed_version']}: "
           + ", ".join(list_ids(vulnerabilities)))
 
-    scanner = get_scanner_details()
+    scanner = {**get_scanner_details(), "initial_scan_at": initial_scan["CreatedAt"]}
     for constraint in sys.argv[1:] or DEMONSTRATION_CONSTRAINTS:
         report, updated_manifest = decide_remediation(vulnerabilities, constraint, ORIGINAL_MANIFEST.read_text())
         report["scanner"] = scanner
@@ -282,6 +326,9 @@ def main():
             final_scan = scan_manifest(updated_file, folder / "post-upgrade-scan.json")
             if list_ids(extract_vulnerabilities(final_scan)) != report["unresolved_vulnerabilities"]:
                 raise RuntimeError("The post-upgrade scan does not match the candidate evaluation.")
+            upgrade = report["actual_upgrade"]
+            upgrade["dependency_tree_scan"] = scan_resolved_dependencies(
+                report["package"], upgrade["resolved_dependencies"], folder / "dependency-tree-scan.json")
         if report["simulated_backport_plan"]:
             add_upstream_patches(report["simulated_backport_plan"], folder)
         write_report(report)

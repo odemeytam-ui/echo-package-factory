@@ -3,8 +3,8 @@
   "Trivy": {
     "Version": "0.77.0"
   },
-  "ReportID": "01a2a254-60ac-7188-934f-dc274d7e8dda",
-  "CreatedAt": "2026-12-23T11:56:08.4921004+02:00",
+  "ReportID": "01a2a36e-e36d-7b40-af60-fd5f42bdb1d7",
+  "CreatedAt": "2026-12-23T17:04:43.1177374+02:00",
   "ArtifactName": "C:/Users/duckzc/Desktop/Odem/Echo/jinja2-package-factory/output/hybrid/requirements.txt",
   "ArtifactType": "filesystem",
   "Results": [
@@ -86,14 +86,13 @@
           },
           "References": [
             "https://access.redhat.com/errata/RHSA-2025:3406",
-            "https://access.redhat.com/errata/RHSA-2025:7476",
             "https://access.redhat.com/security/cve/CVE-2025-27516",
             "https://bugzilla.redhat.com/2350190",
             "https://bugzilla.redhat.com/show_bug.cgi?id=2350190",
             "https://creativecommons.org/licenses/by/4.0/",
             "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-27516",
             "https://errata.almalinux.org/9/ALSA-2025-3406.html",
-            "https://errata.rockylinux.org/RLSA-2025:7476",
+            "https://errata.rockylinux.org/RLSA-2025:3406",
             "https://github.com/pallets/jinja",
             "https://github.com/pallets/jinja/commit/90457bbf33b8662926ae65cdde4c4c32e756e403",
             "https://github.com/pallets/jinja/releases/tag/3.1.6",
