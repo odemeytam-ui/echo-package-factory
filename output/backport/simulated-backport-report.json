@@ -2,7 +2,81 @@
   "package": "Jinja2",
   "original_version": "3.1.4",
   "version_constraint": "==3.1.4",
-  "vulnerabilities": [
+  "resolution_type": "simulated_backport",
+  "validation_status": "not_verified",
+  "actual_upgrade": null,
+  "simulated_backport_plan": {
+    "simulated": true,
+    "verified": false,
+    "notice": "SIMULATION ONLY: the proposed artifact does not exist. Linked commits were not reviewed or applied.",
+    "base_version": "3.1.4",
+    "proposed_artifact": "3.1.4+echo.1",
+    "fixes_needed": [
+      {
+        "id": "CVE-2024-56201",
+        "affected_base_version": "3.1.4",
+        "fixed_upstream_in": [
+          "3.1.5"
+        ],
+        "linked_commits": [
+          "https://github.com/pallets/jinja/commit/767b23617628419ae3709ccfb02f9602ae9fe51f"
+        ],
+        "advisories": [
+          "https://github.com/pallets/jinja/security/advisories/GHSA-gmj6-6f8f-6699"
+        ],
+        "fix_commit_reference_identified": true,
+        "fix_commit_verified": false
+      },
+      {
+        "id": "CVE-2024-56326",
+        "affected_base_version": "3.1.4",
+        "fixed_upstream_in": [
+          "3.1.5"
+        ],
+        "linked_commits": [
+          "https://github.com/pallets/jinja/commit/48b0687e05a5466a91cd5812d604fa37ad0943b4"
+        ],
+        "advisories": [
+          "https://github.com/pallets/jinja/security/advisories/GHSA-q2x7-8rv6-6q7h"
+        ],
+        "fix_commit_reference_identified": true,
+        "fix_commit_verified": false
+      },
+      {
+        "id": "CVE-2025-27516",
+        "affected_base_version": "3.1.4",
+        "fixed_upstream_in": [
+          "3.1.6"
+        ],
+        "linked_commits": [
+          "https://github.com/pallets/jinja/commit/90457bbf33b8662926ae65cdde4c4c32e756e403"
+        ],
+        "advisories": [
+          "https://github.com/pallets/jinja/security/advisories/GHSA-cpwx-vrp4-4pq7"
+        ],
+        "fix_commit_reference_identified": true,
+        "fix_commit_verified": false
+      }
+    ]
+  },
+  "unresolved_vulnerabilities": [
+    "CVE-2024-56201",
+    "CVE-2024-56326",
+    "CVE-2025-27516"
+  ],
+  "candidates_evaluated": [
+    {
+      "version": "3.1.5",
+      "accepted": false,
+      "rejection_reason": "outside allowed versions ==3.1.4"
+    },
+    {
+      "version": "3.1.6",
+      "accepted": false,
+      "rejection_reason": "outside allowed versions ==3.1.4"
+    }
+  ],
+  "detected_vulnerabilities": [
     {
       "id": "CVE-2024-56201",
       "package": "Jinja2",
@@ -93,66 +167,6 @@
         "https://pypi.org/project/jinja2",
         "https://ubuntu.com/security/notices/USN-7343-1",
         "https://www.cve.org/CVERecord?id=CVE-2025-27516"
-      ]
-    }
-  ],
-  "candidates_evaluated": [
-    {
-      "version": "3.1.5",
-      "accepted": false,
-      "rejection_reason": "outside allowed versions ==3.1.4"
-    },
-    {
-      "version": "3.1.6",
-      "accepted": false,
-      "rejection_reason": "outside allowed versions ==3.1.4"
-    }
-  ],
-  "resolution_type": "simulated_backport",
-  "simulated": true,
-  "proposed_artifact": "3.1.4+echo.1",
-  "notice": "SIMULATION ONLY: no package was patched, built or tested. All listed CVEs still apply.",
-  "remaining_vulnerabilities": [
-    "CVE-2024-56201",
-    "CVE-2024-56326",
-    "CVE-2025-27516"
-  ],
-  "validation_status": "not_verified",
-  "patches_needed": [
-    {
-      "id": "CVE-2024-56201",
-      "fixed_upstream_in": [
-        "3.1.5"
-      ],
-      "fix_commits": [
-        "https://github.com/pallets/jinja/commit/767b23617628419ae3709ccfb02f9602ae9fe51f"
-      ],
-      "advisories": [
-        "https://github.com/pallets/jinja/security/advisories/GHSA-gmj6-6f8f-6699"
-      ]
-    },
-    {
-      "id": "CVE-2024-56326",
-      "fixed_upstream_in": [
-        "3.1.5"
-      ],
-      "fix_commits": [
-        "https://github.com/pallets/jinja/commit/48b0687e05a5466a91cd5812d604fa37ad0943b4"
-      ],
-      "advisories": [
-        "https://github.com/pallets/jinja/security/advisories/GHSA-q2x7-8rv6-6q7h"
-      ]
-    },
-    {
-      "id": "CVE-2025-27516",
-      "fixed_upstream_in": [
-        "3.1.6"
-      ],
-      "fix_commits": [
-        "https://github.com/pallets/jinja/commit/90457bbf33b8662926ae65cdde4c4c32e756e403"
-      ],
-      "advisories": [
-        "https://github.com/pallets/jinja/security/advisories/GHSA-cpwx-vrp4-4pq7"
       ]
     }
   ],

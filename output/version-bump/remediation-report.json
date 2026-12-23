@@ -2,7 +2,45 @@
   "package": "Jinja2",
   "original_version": "3.1.4",
   "version_constraint": ">=3.1.4,<4.0",
-  "vulnerabilities": [
+  "resolution_type": "version_bump",
+  "validation_status": "verified_by_rescan",
+  "actual_upgrade": {
+    "resulting_version": "3.1.6",
+    "resolved_dependencies": [
+      "Jinja2==3.1.6",
+      "MarkupSafe==3.0.4"
+    ],
+    "removed_vulnerabilities": [
+      "CVE-2024-56201",
+      "CVE-2024-56326",
+      "CVE-2025-27516"
+    ]
+  },
+  "simulated_backport_plan": null,
+  "unresolved_vulnerabilities": [],
+  "candidates_evaluated": [
+    {
+      "version": "3.1.5",
+      "accepted": true,
+      "resolved_dependencies": [
+        "Jinja2==3.1.5",
+        "MarkupSafe==3.0.4"
+      ],
+      "remaining_vulnerabilities": [
+        "CVE-2025-27516"
+      ]
+    },
+    {
+      "version": "3.1.6",
+      "accepted": true,
+      "resolved_dependencies": [
+        "Jinja2==3.1.6",
+        "MarkupSafe==3.0.4"
+      ],
+      "remaining_vulnerabilities": []
+    }
+  ],
+  "detected_vulnerabilities": [
     {
       "id": "CVE-2024-56201",
       "package": "Jinja2",
@@ -96,33 +134,6 @@
       ]
     }
   ],
-  "candidates_evaluated": [
-    {
-      "version": "3.1.5",
-      "accepted": true,
-      "resolved_dependencies": [
-        "Jinja2==3.1.5",
-        "MarkupSafe==3.0.4"
-      ],
-      "remaining_vulnerabilities": [
-        "CVE-2025-27516"
-      ]
-    },
-    {
-      "version": "3.1.6",
-      "accepted": true,
-      "resolved_dependencies": [
-        "Jinja2==3.1.6",
-        "MarkupSafe==3.0.4"
-      ],
-      "remaining_vulnerabilities": []
-    }
-  ],
-  "resolution_type": "version_bump",
-  "simulated": false,
-  "resulting_version": "3.1.6",
-  "remaining_vulnerabilities": [],
-  "validation_status": "verified_by_rescan",
   "scanner": {
     "name": "trivy",
     "version": "0.77.0",
