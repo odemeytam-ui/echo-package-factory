@@ -1,0 +1,391 @@
+SECURITY TESTS
+Upstream tests: the three regression tests added by the fix commits, unmodified, from tag 3.1.6
+  Original 3.1.4                 : 1 passed, 2 failed
+  3.1.4 + CVE-2024-56326 fix only: 1 passed, 2 failed (test_attr_filter now fails)
+  Patched 3.1.4+backport.1       : 3 passed, 0 failed
+  Upgraded 3.1.6                 : 3 passed, 0 failed
+Additional tests: security_tests.py (32 attack cases, 18 normal-use cases)
+  Original 3.1.4                 : 24 passed, 26 failed (all 26 are attack cases)
+  Patched 3.1.4+backport.1       : 50 passed, 0 failed
+  Upgraded 3.1.6                 : 50 passed, 0 failed
+Failures on the original version are expected: they show that the tests detect the vulnerabilities.
+
+==============================================================================
+UPSTREAM SECURITY TESTS on original 3.1.4
+==============================================================================
+Date:                2026-12-23 18:01 +02:00
+Test source:         3.1.6 commit 15206881c006c79667fe5154fe80c01c65410679, local changes: none
+Imported version:    3.1.4
+Imported from:       <home>\echo-upstream\venv-jinja-3.1.4-suite-3.1.6\Lib\site-packages\jinja2
+Installed from:      PyPI
+Python:              3.12.10
+Packages:            Jinja2==3.1.4, MarkupSafe==3.0.4, attrs==24.3.0, cffi==2.1.1, colorama==0.4.6, idna==3.10, iniconfig==2.0.0, outcome==1.3.0.post0, packaging==24.2, pip==25.0.1, pluggy==1.5.0, pycparser==3.12, pytest==8.3.4, sniffio==1.3.1, sortedcontainers==2.4.0, trio==0.27.0
+Command:             python -m pytest -v --tb=line -ra -p no:cacheprovider tests/test_compile.py::test_undefined_import_curly_name tests/test_security.py::TestStringFormatMap::test_indirect_call tests/test_security.py::TestStringFormatMap::test_attr_filter
+Passed 1 | Failed 2 | Errors 0 | Skipped 0 | Exit code 1
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.5.0 -- <home>\echo-upstream\venv-jinja-3.1.4-suite-3.1.6\Scripts\python.exe
+rootdir: <home>\echo-upstream\jinja-3.1.6
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/test_compile.py::test_undefined_import_curly_name FAILED           [ 33%]
+tests/test_security.py::TestStringFormatMap::test_indirect_call FAILED   [ 66%]
+tests/test_security.py::TestStringFormatMap::test_attr_filter PASSED     [100%]
+
+================================== FAILURES ===================================
+<template>:1: NameError: name 'bad' is not defined
+<home>\echo-upstream\jinja-3.1.6\tests\test_security.py:191: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+=========================== short test summary info ===========================
+FAILED tests/test_compile.py::test_undefined_import_curly_name - NameError: n...
+FAILED tests/test_security.py::TestStringFormatMap::test_indirect_call - Fail...
+========================= 2 failed, 1 passed in 0.03s =========================
+
+==============================================================================
+UPSTREAM SECURITY TESTS on 3.1.4 with only the CVE-2024-56326 fix
+==============================================================================
+Date:                2026-12-23 18:10 +02:00
+Test source:         3.1.6 commit 15206881c006c79667fe5154fe80c01c65410679, local changes: none
+Imported version:    3.1.4
+Imported from:       <home>\echo-upstream\backport-work\only-first-fix\src\jinja2
+Installed from:      source tree on PYTHONPATH, not an installed artifact
+Python:              3.12.10
+Packages:            Jinja2==3.1.4, MarkupSafe==3.0.4, attrs==24.3.0, cffi==2.1.1, colorama==0.4.6, idna==3.10, iniconfig==2.0.0, outcome==1.3.0.post0, packaging==24.2, pip==25.0.1, pluggy==1.5.0, pycparser==3.12, pytest==8.3.4, sniffio==1.3.1, sortedcontainers==2.4.0, trio==0.27.0
+Command:             python -m pytest -v --tb=line -ra -p no:cacheprovider tests/test_compile.py::test_undefined_import_curly_name tests/test_security.py::TestStringFormatMap::test_indirect_call tests/test_security.py::TestStringFormatMap::test_attr_filter
+Passed 1 | Failed 2 | Errors 0 | Skipped 0 | Exit code 1
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.5.0 -- <home>\echo-upstream\venv-jinja-3.1.4-suite-3.1.6\Scripts\python.exe
+rootdir: <home>\echo-upstream\jinja-3.1.6
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/test_compile.py::test_undefined_import_curly_name FAILED           [ 33%]
+tests/test_security.py::TestStringFormatMap::test_indirect_call PASSED   [ 66%]
+tests/test_security.py::TestStringFormatMap::test_attr_filter FAILED     [100%]
+
+================================== FAILURES ===================================
+<template>:1: NameError: name 'bad' is not defined
+<home>\echo-upstream\jinja-3.1.6\tests\test_security.py:201: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+=========================== short test summary info ===========================
+FAILED tests/test_compile.py::test_undefined_import_curly_name - NameError: n...
+FAILED tests/test_security.py::TestStringFormatMap::test_attr_filter - Failed...
+========================= 2 failed, 1 passed in 0.04s =========================
+
+==============================================================================
+UPSTREAM SECURITY TESTS on patched 3.1.4+backport.1
+==============================================================================
+Date:                2026-12-23 18:10 +02:00
+Test source:         3.1.6 commit 15206881c006c79667fe5154fe80c01c65410679, local changes: none
+Imported version:    3.1.4+backport.1
+Imported from:       <home>\echo-upstream\backport-work\bp-suite-3.1.6\Lib\site-packages\jinja2
+Installed from:      jinja2-3.1.4%2Bbackport.1-py3-none-any.whl sha256=14769430df380f2309c66660ca17e2d320043c9ff64a3c0eda093328046d98ee
+Python:              3.12.10
+Packages:            Jinja2==3.1.4+backport.1, MarkupSafe==3.0.4, attrs==24.3.0, cffi==2.1.1, colorama==0.4.6, idna==3.10, iniconfig==2.0.0, outcome==1.3.0.post0, packaging==24.2, pip==25.0.1, pluggy==1.5.0, pycparser==3.12, pytest==8.3.4, sniffio==1.3.1, sortedcontainers==2.4.0, trio==0.27.0
+Command:             python -m pytest -v --tb=line -ra -p no:cacheprovider tests/test_compile.py::test_undefined_import_curly_name tests/test_security.py::TestStringFormatMap::test_indirect_call tests/test_security.py::TestStringFormatMap::test_attr_filter
+Passed 3 | Failed 0 | Errors 0 | Skipped 0 | Exit code 0
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.5.0 -- <home>\echo-upstream\backport-work\bp-suite-3.1.6\Scripts\python.exe
+rootdir: <home>\echo-upstream\jinja-3.1.6
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/test_compile.py::test_undefined_import_curly_name PASSED           [ 33%]
+tests/test_security.py::TestStringFormatMap::test_indirect_call PASSED   [ 66%]
+tests/test_security.py::TestStringFormatMap::test_attr_filter PASSED     [100%]
+
+============================== 3 passed in 0.05s ==============================
+
+==============================================================================
+UPSTREAM SECURITY TESTS on upgraded 3.1.6
+==============================================================================
+Date:                2026-12-23 18:01 +02:00
+Test source:         3.1.6 commit 15206881c006c79667fe5154fe80c01c65410679, local changes: none
+Imported version:    3.1.6
+Imported from:       <home>\echo-upstream\venv-jinja-3.1.6-suite-3.1.6\Lib\site-packages\jinja2
+Installed from:      PyPI
+Python:              3.12.10
+Packages:            Jinja2==3.1.6, MarkupSafe==3.0.4, attrs==24.3.0, cffi==2.1.1, colorama==0.4.6, idna==3.10, iniconfig==2.0.0, outcome==1.3.0.post0, packaging==24.2, pip==25.0.1, pluggy==1.5.0, pycparser==3.12, pytest==8.3.4, sniffio==1.3.1, sortedcontainers==2.4.0, trio==0.27.0
+Command:             python -m pytest -v --tb=line -ra -p no:cacheprovider tests/test_compile.py::test_undefined_import_curly_name tests/test_security.py::TestStringFormatMap::test_indirect_call tests/test_security.py::TestStringFormatMap::test_attr_filter
+Passed 3 | Failed 0 | Errors 0 | Skipped 0 | Exit code 0
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.5.0 -- <home>\echo-upstream\venv-jinja-3.1.6-suite-3.1.6\Scripts\python.exe
+rootdir: <home>\echo-upstream\jinja-3.1.6
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/test_compile.py::test_undefined_import_curly_name PASSED           [ 33%]
+tests/test_security.py::TestStringFormatMap::test_indirect_call PASSED   [ 66%]
+tests/test_security.py::TestStringFormatMap::test_attr_filter PASSED     [100%]
+
+============================== 3 passed in 0.02s ==============================
+
+==============================================================================
+ADDITIONAL SECURITY TESTS on original 3.1.4
+==============================================================================
+Date:                2026-12-23 18:01 +02:00
+Test source:         security_tests.py
+Imported version:    3.1.4
+Imported from:       <home>\echo-upstream\venv-jinja-3.1.4-suite-3.1.6\Lib\site-packages\jinja2
+Installed from:      PyPI
+Python:              3.12.10
+Packages:            Jinja2==3.1.4, MarkupSafe==3.0.4, attrs==24.3.0, cffi==2.1.1, colorama==0.4.6, idna==3.10, iniconfig==2.0.0, outcome==1.3.0.post0, packaging==24.2, pip==25.0.1, pluggy==1.5.0, pycparser==3.12, pytest==8.3.4, sniffio==1.3.1, sortedcontainers==2.4.0, trio==0.27.0
+Command:             python -m pytest -v --tb=line -ra -p no:cacheprovider <workspace>\jinja2-backport-experiment\security_tests.py
+Passed 24 | Failed 26 | Errors 0 | Skipped 0 | Exit code 1
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.5.0 -- <home>\echo-upstream\venv-jinja-3.1.4-suite-3.1.6\Scripts\python.exe
+rootdir: <home>
+collecting ... collected 50 items
+
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-{bad}] FAILED [  2%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-{1/0}] FAILED [  4%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-a{1/0}b] FAILED [  6%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-{{1/0}}] FAILED [  8%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-{(1/0)!r}] FAILED [ 10%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-{bad}] FAILED [ 12%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-{1/0}] FAILED [ 14%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-a{1/0}b] FAILED [ 16%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-{{1/0}}] FAILED [ 18%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-{(1/0)!r}] FAILED [ 20%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ s.format | call(1) }}] FAILED [ 22%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ s['format'] | call(1) }}] FAILED [ 24%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ m.format_map | call({'x': 1}) }}] FAILED [ 26%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ (s | safe).format | call(1) }}] FAILED [ 28%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{% set ns = namespace(f=s.format) %}{{ ns.f | call(1) }}] FAILED [ 30%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ ([s] | map(attribute='format') | first) | call(1) }}] FAILED [ 32%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ s.format | call(1) }}] FAILED [ 34%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ s['format'] | call(1) }}] FAILED [ 36%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ m.format_map | call({'x': 1}) }}] FAILED [ 38%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ (s | safe).format | call(1) }}] FAILED [ 40%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{% set ns = namespace(f=s.format) %}{{ ns.f | call(1) }}] FAILED [ 42%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ ([s] | map(attribute='format') | first) | call(1) }}] FAILED [ 44%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[SandboxedEnvironment-{{ (s | attr('format'))(1) }}] PASSED [ 46%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[SandboxedEnvironment-{{ (m | attr('format_map'))({'x': 1}) }}] PASSED [ 48%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[SandboxedEnvironment-{{ s | attr('format') | call(1) }}] FAILED [ 50%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[SandboxedEnvironment-{{ (s | safe | attr('format'))(1) }}] PASSED [ 52%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[SandboxedEnvironment-{{ ([s] | map('attr', 'format') | first) | call(1) }}] FAILED [ 54%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[ImmutableSandboxedEnvironment-{{ (s | attr('format'))(1) }}] PASSED [ 56%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[ImmutableSandboxedEnvironment-{{ (m | attr('format_map'))({'x': 1}) }}] PASSED [ 58%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[ImmutableSandboxedEnvironment-{{ s | attr('format') | call(1) }}] FAILED [ 60%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[ImmutableSandboxedEnvironment-{{ (s | safe | attr('format'))(1) }}] PASSED [ 62%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[ImmutableSandboxedEnvironment-{{ ([s] | map('attr', 'format') | first) | call(1) }}] FAILED [ 64%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ 'a{0}b{y}'.format(1, y=2) }}-a1b2] PASSED [ 66%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ 'a{0}'.format | call(1) }}-a1] PASSED [ 68%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ ('a{0}' | attr('format'))(1) }}-a1] PASSED [ 70%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ 'a{x}'.format_map({'x': 1}) }}-a1] PASSED [ 72%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ ('a{0}' | safe).format('<b>') }}-a&lt;b&gt;] PASSED [ 74%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ 'ab' | attr('upper') is callable }}-True] PASSED [ 76%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ {'k': 1} | attr('k') is defined }}-False] PASSED [ 78%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ 'ab' | attr('missing') is defined }}-False] PASSED [ 80%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ 'a{0}b{y}'.format(1, y=2) }}-a1b2] PASSED [ 82%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ 'a{0}'.format | call(1) }}-a1] PASSED [ 84%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ ('a{0}' | attr('format'))(1) }}-a1] PASSED [ 86%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ 'a{x}'.format_map({'x': 1}) }}-a1] PASSED [ 88%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ ('a{0}' | safe).format('<b>') }}-a&lt;b&gt;] PASSED [ 90%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ 'ab' | attr('upper') is callable }}-True] PASSED [ 92%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ {'k': 1} | attr('k') is defined }}-False] PASSED [ 94%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ 'ab' | attr('missing') is defined }}-False] PASSED [ 96%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_markup_type_is_kept[SandboxedEnvironment] PASSED [ 98%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_markup_type_is_kept[ImmutableSandboxedEnvironment] PASSED [100%]
+
+================================== FAILURES ===================================
+<template>:1: NameError: name 'bad' is not defined
+<template>:1: ZeroDivisionError: division by zero
+<template>:1: ZeroDivisionError: division by zero
+<workspace>\jinja2-backport-experiment\security_tests.py:45: assert '{{1/0}}' in "the template 'macro' (imported on line 1 in '{1/0}') does not export the requested name 'm'"
+<template>:1: ZeroDivisionError: division by zero
+<template>:1: NameError: name 'bad' is not defined
+<template>:1: ZeroDivisionError: division by zero
+<template>:1: ZeroDivisionError: division by zero
+<workspace>\jinja2-backport-experiment\security_tests.py:45: assert '{{1/0}}' in "the template 'macro' (imported on line 1 in '{1/0}') does not export the requested name 'm'"
+<template>:1: ZeroDivisionError: division by zero
+<workspace>\jinja2-backport-experiment\security_tests.py:33: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+<workspace>\jinja2-backport-experiment\security_tests.py:33: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+<workspace>\jinja2-backport-experiment\security_tests.py:33: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+<workspace>\jinja2-backport-experiment\security_tests.py:33: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+<workspace>\jinja2-backport-experiment\security_tests.py:33: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+<workspace>\jinja2-backport-experiment\security_tests.py:33: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+<workspace>\jinja2-backport-experiment\security_tests.py:33: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+<workspace>\jinja2-backport-experiment\security_tests.py:33: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+<workspace>\jinja2-backport-experiment\security_tests.py:33: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+<workspace>\jinja2-backport-experiment\security_tests.py:33: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+<workspace>\jinja2-backport-experiment\security_tests.py:33: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+<workspace>\jinja2-backport-experiment\security_tests.py:33: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+<workspace>\jinja2-backport-experiment\security_tests.py:33: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+<workspace>\jinja2-backport-experiment\security_tests.py:33: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+<workspace>\jinja2-backport-experiment\security_tests.py:33: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+<workspace>\jinja2-backport-experiment\security_tests.py:33: Failed: DID NOT RAISE <class 'jinja2.exceptions.SecurityError'>
+=========================== short test summary info ===========================
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-{bad}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-{1/0}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-a{1/0}b]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-{{1/0}}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-{(1/0)!r}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-{bad}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-{1/0}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-a{1/0}b]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-{{1/0}}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-{(1/0)!r}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ s.format | call(1) }}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ s['format'] | call(1) }}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ m.format_map | call({'x': 1}) }}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ (s | safe).format | call(1) }}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{% set ns = namespace(f=s.format) %}{{ ns.f | call(1) }}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ ([s] | map(attribute='format') | first) | call(1) }}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ s.format | call(1) }}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ s['format'] | call(1) }}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ m.format_map | call({'x': 1}) }}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ (s | safe).format | call(1) }}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{% set ns = namespace(f=s.format) %}{{ ns.f | call(1) }}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ ([s] | map(attribute='format') | first) | call(1) }}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[SandboxedEnvironment-{{ s | attr('format') | call(1) }}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[SandboxedEnvironment-{{ ([s] | map('attr', 'format') | first) | call(1) }}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[ImmutableSandboxedEnvironment-{{ s | attr('format') | call(1) }}]
+FAILED <workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[ImmutableSandboxedEnvironment-{{ ([s] | map('attr', 'format') | first) | call(1) }}]
+======================== 26 failed, 24 passed in 0.22s ========================
+
+==============================================================================
+ADDITIONAL SECURITY TESTS on patched 3.1.4+backport.1
+==============================================================================
+Date:                2026-12-23 18:10 +02:00
+Test source:         security_tests.py
+Imported version:    3.1.4+backport.1
+Imported from:       <home>\echo-upstream\backport-work\bp-suite-3.1.6\Lib\site-packages\jinja2
+Installed from:      jinja2-3.1.4%2Bbackport.1-py3-none-any.whl sha256=14769430df380f2309c66660ca17e2d320043c9ff64a3c0eda093328046d98ee
+Python:              3.12.10
+Packages:            Jinja2==3.1.4+backport.1, MarkupSafe==3.0.4, attrs==24.3.0, cffi==2.1.1, colorama==0.4.6, idna==3.10, iniconfig==2.0.0, outcome==1.3.0.post0, packaging==24.2, pip==25.0.1, pluggy==1.5.0, pycparser==3.12, pytest==8.3.4, sniffio==1.3.1, sortedcontainers==2.4.0, trio==0.27.0
+Command:             python -m pytest -v --tb=line -ra -p no:cacheprovider <workspace>\jinja2-backport-experiment\security_tests.py
+Passed 50 | Failed 0 | Errors 0 | Skipped 0 | Exit code 0
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.5.0 -- <home>\echo-upstream\backport-work\bp-suite-3.1.6\Scripts\python.exe
+rootdir: <home>
+collecting ... collected 50 items
+
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-{bad}] PASSED [  2%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-{1/0}] PASSED [  4%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-a{1/0}b] PASSED [  6%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-{{1/0}}] PASSED [  8%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-{(1/0)!r}] PASSED [ 10%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-{bad}] PASSED [ 12%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-{1/0}] PASSED [ 14%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-a{1/0}b] PASSED [ 16%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-{{1/0}}] PASSED [ 18%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-{(1/0)!r}] PASSED [ 20%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ s.format | call(1) }}] PASSED [ 22%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ s['format'] | call(1) }}] PASSED [ 24%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ m.format_map | call({'x': 1}) }}] PASSED [ 26%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ (s | safe).format | call(1) }}] PASSED [ 28%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{% set ns = namespace(f=s.format) %}{{ ns.f | call(1) }}] PASSED [ 30%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ ([s] | map(attribute='format') | first) | call(1) }}] PASSED [ 32%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ s.format | call(1) }}] PASSED [ 34%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ s['format'] | call(1) }}] PASSED [ 36%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ m.format_map | call({'x': 1}) }}] PASSED [ 38%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ (s | safe).format | call(1) }}] PASSED [ 40%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{% set ns = namespace(f=s.format) %}{{ ns.f | call(1) }}] PASSED [ 42%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ ([s] | map(attribute='format') | first) | call(1) }}] PASSED [ 44%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[SandboxedEnvironment-{{ (s | attr('format'))(1) }}] PASSED [ 46%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[SandboxedEnvironment-{{ (m | attr('format_map'))({'x': 1}) }}] PASSED [ 48%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[SandboxedEnvironment-{{ s | attr('format') | call(1) }}] PASSED [ 50%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[SandboxedEnvironment-{{ (s | safe | attr('format'))(1) }}] PASSED [ 52%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[SandboxedEnvironment-{{ ([s] | map('attr', 'format') | first) | call(1) }}] PASSED [ 54%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[ImmutableSandboxedEnvironment-{{ (s | attr('format'))(1) }}] PASSED [ 56%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[ImmutableSandboxedEnvironment-{{ (m | attr('format_map'))({'x': 1}) }}] PASSED [ 58%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[ImmutableSandboxedEnvironment-{{ s | attr('format') | call(1) }}] PASSED [ 60%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[ImmutableSandboxedEnvironment-{{ (s | safe | attr('format'))(1) }}] PASSED [ 62%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[ImmutableSandboxedEnvironment-{{ ([s] | map('attr', 'format') | first) | call(1) }}] PASSED [ 64%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ 'a{0}b{y}'.format(1, y=2) }}-a1b2] PASSED [ 66%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ 'a{0}'.format | call(1) }}-a1] PASSED [ 68%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ ('a{0}' | attr('format'))(1) }}-a1] PASSED [ 70%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ 'a{x}'.format_map({'x': 1}) }}-a1] PASSED [ 72%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ ('a{0}' | safe).format('<b>') }}-a&lt;b&gt;] PASSED [ 74%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ 'ab' | attr('upper') is callable }}-True] PASSED [ 76%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ {'k': 1} | attr('k') is defined }}-False] PASSED [ 78%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ 'ab' | attr('missing') is defined }}-False] PASSED [ 80%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ 'a{0}b{y}'.format(1, y=2) }}-a1b2] PASSED [ 82%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ 'a{0}'.format | call(1) }}-a1] PASSED [ 84%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ ('a{0}' | attr('format'))(1) }}-a1] PASSED [ 86%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ 'a{x}'.format_map({'x': 1}) }}-a1] PASSED [ 88%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ ('a{0}' | safe).format('<b>') }}-a&lt;b&gt;] PASSED [ 90%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ 'ab' | attr('upper') is callable }}-True] PASSED [ 92%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ {'k': 1} | attr('k') is defined }}-False] PASSED [ 94%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ 'ab' | attr('missing') is defined }}-False] PASSED [ 96%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_markup_type_is_kept[SandboxedEnvironment] PASSED [ 98%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_markup_type_is_kept[ImmutableSandboxedEnvironment] PASSED [100%]
+
+============================= 50 passed in 0.34s ==============================
+
+==============================================================================
+ADDITIONAL SECURITY TESTS on upgraded 3.1.6
+==============================================================================
+Date:                2026-12-23 18:01 +02:00
+Test source:         security_tests.py
+Imported version:    3.1.6
+Imported from:       <home>\echo-upstream\venv-jinja-3.1.6-suite-3.1.6\Lib\site-packages\jinja2
+Installed from:      PyPI
+Python:              3.12.10
+Packages:            Jinja2==3.1.6, MarkupSafe==3.0.4, attrs==24.3.0, cffi==2.1.1, colorama==0.4.6, idna==3.10, iniconfig==2.0.0, outcome==1.3.0.post0, packaging==24.2, pip==25.0.1, pluggy==1.5.0, pycparser==3.12, pytest==8.3.4, sniffio==1.3.1, sortedcontainers==2.4.0, trio==0.27.0
+Command:             python -m pytest -v --tb=line -ra -p no:cacheprovider <workspace>\jinja2-backport-experiment\security_tests.py
+Passed 50 | Failed 0 | Errors 0 | Skipped 0 | Exit code 0
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.5.0 -- <home>\echo-upstream\venv-jinja-3.1.6-suite-3.1.6\Scripts\python.exe
+rootdir: <home>
+collecting ... collected 50 items
+
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-{bad}] PASSED [  2%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-{1/0}] PASSED [  4%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-a{1/0}b] PASSED [  6%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-{{1/0}}] PASSED [  8%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[False-{(1/0)!r}] PASSED [ 10%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-{bad}] PASSED [ 12%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-{1/0}] PASSED [ 14%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-a{1/0}b] PASSED [ 16%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-{{1/0}}] PASSED [ 18%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56201_name_is_not_executed[True-{(1/0)!r}] PASSED [ 20%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ s.format | call(1) }}] PASSED [ 22%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ s['format'] | call(1) }}] PASSED [ 24%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ m.format_map | call({'x': 1}) }}] PASSED [ 26%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ (s | safe).format | call(1) }}] PASSED [ 28%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{% set ns = namespace(f=s.format) %}{{ ns.f | call(1) }}] PASSED [ 30%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[SandboxedEnvironment-{{ ([s] | map(attribute='format') | first) | call(1) }}] PASSED [ 32%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ s.format | call(1) }}] PASSED [ 34%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ s['format'] | call(1) }}] PASSED [ 36%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ m.format_map | call({'x': 1}) }}] PASSED [ 38%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ (s | safe).format | call(1) }}] PASSED [ 40%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{% set ns = namespace(f=s.format) %}{{ ns.f | call(1) }}] PASSED [ 42%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2024_56326_indirect_format_is_sandboxed[ImmutableSandboxedEnvironment-{{ ([s] | map(attribute='format') | first) | call(1) }}] PASSED [ 44%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[SandboxedEnvironment-{{ (s | attr('format'))(1) }}] PASSED [ 46%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[SandboxedEnvironment-{{ (m | attr('format_map'))({'x': 1}) }}] PASSED [ 48%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[SandboxedEnvironment-{{ s | attr('format') | call(1) }}] PASSED [ 50%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[SandboxedEnvironment-{{ (s | safe | attr('format'))(1) }}] PASSED [ 52%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[SandboxedEnvironment-{{ ([s] | map('attr', 'format') | first) | call(1) }}] PASSED [ 54%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[ImmutableSandboxedEnvironment-{{ (s | attr('format'))(1) }}] PASSED [ 56%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[ImmutableSandboxedEnvironment-{{ (m | attr('format_map'))({'x': 1}) }}] PASSED [ 58%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[ImmutableSandboxedEnvironment-{{ s | attr('format') | call(1) }}] PASSED [ 60%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[ImmutableSandboxedEnvironment-{{ (s | safe | attr('format'))(1) }}] PASSED [ 62%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_cve_2025_27516_attr_filter_is_sandboxed[ImmutableSandboxedEnvironment-{{ ([s] | map('attr', 'format') | first) | call(1) }}] PASSED [ 64%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ 'a{0}b{y}'.format(1, y=2) }}-a1b2] PASSED [ 66%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ 'a{0}'.format | call(1) }}-a1] PASSED [ 68%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ ('a{0}' | attr('format'))(1) }}-a1] PASSED [ 70%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ 'a{x}'.format_map({'x': 1}) }}-a1] PASSED [ 72%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ ('a{0}' | safe).format('<b>') }}-a&lt;b&gt;] PASSED [ 74%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ 'ab' | attr('upper') is callable }}-True] PASSED [ 76%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ {'k': 1} | attr('k') is defined }}-False] PASSED [ 78%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[SandboxedEnvironment-{{ 'ab' | attr('missing') is defined }}-False] PASSED [ 80%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ 'a{0}b{y}'.format(1, y=2) }}-a1b2] PASSED [ 82%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ 'a{0}'.format | call(1) }}-a1] PASSED [ 84%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ ('a{0}' | attr('format'))(1) }}-a1] PASSED [ 86%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ 'a{x}'.format_map({'x': 1}) }}-a1] PASSED [ 88%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ ('a{0}' | safe).format('<b>') }}-a&lt;b&gt;] PASSED [ 90%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ 'ab' | attr('upper') is callable }}-True] PASSED [ 92%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ {'k': 1} | attr('k') is defined }}-False] PASSED [ 94%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_normal_use_still_works[ImmutableSandboxedEnvironment-{{ 'ab' | attr('missing') is defined }}-False] PASSED [ 96%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_markup_type_is_kept[SandboxedEnvironment] PASSED [ 98%]
+<workspace>\jinja2-backport-experiment\security_tests.py::test_markup_type_is_kept[ImmutableSandboxedEnvironment] PASSED [100%]
+
+============================= 50 passed in 0.21s ==============================
+

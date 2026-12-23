@@ -1,0 +1,2 @@
+# Patches must keep their exact bytes, otherwise git apply can fail on Windows
+*.patch -text

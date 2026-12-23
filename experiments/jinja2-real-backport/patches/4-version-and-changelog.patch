@@ -1,0 +1,33 @@
+diff --git a/CHANGES.rst b/CHANGES.rst
+index 860c439f..37233ec9 100644
+--- a/CHANGES.rst
++++ b/CHANGES.rst
+@@ -1,5 +1,18 @@
+ .. currentmodule:: jinja2
+ 
++Version 3.1.4+backport.1
++------------------------
++
++Unofficial experimental backport. Not released by the Pallets project.
++
++-   Backport of the 3.1.5 fix for indirect calls to ``str.format`` in the
++    sandbox. :ghsa:`q2x7-8rv6-6q7h`
++-   Backport of the 3.1.5 fix that escapes the template name in generated
++    code. :ghsa:`gmj6-6f8f-6699`
++-   Backport of the 3.1.6 fix for the ``|attr`` filter bypassing the
++    environment's attribute lookup. :ghsa:`cpwx-vrp4-4pq7`
++
++
+ Version 3.1.4
+ -------------
+ 
+diff --git a/src/jinja2/__init__.py b/src/jinja2/__init__.py
+index 2f0b5b28..8560216d 100644
+--- a/src/jinja2/__init__.py
++++ b/src/jinja2/__init__.py
+@@ -35,4 +35,4 @@ from .utils import pass_environment as pass_environment
+ from .utils import pass_eval_context as pass_eval_context
+ from .utils import select_autoescape as select_autoescape
+ 
+-__version__ = "3.1.4"
++__version__ = "3.1.4+backport.1"

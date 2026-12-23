@@ -1,0 +1,214 @@
+{
+  "type": "manual_experiment",
+  "notice": "Carried out by hand on 23 December 2026. Not produced by the automated prototype. Counts were extracted from the result files named here.",
+  "package": "Jinja2",
+  "source": {
+    "repository": "https://github.com/pallets/jinja",
+    "tag": "3.1.4",
+    "commit": "dd4a8b5466d8790540c181590b14db4d4d889d57"
+  },
+  "artifact": {
+    "file": "jinja2-3.1.4+backport.1-py3-none-any.whl",
+    "purl": "pkg:pypi/jinja2@3.1.4%2Bbackport.1",
+    "sha256": "14769430df380f2309c66660ca17e2d320043c9ff64a3c0eda093328046d98ee",
+    "included_in_repository": false,
+    "published": false
+  },
+  "applied_patches": [
+    {
+      "order": 1,
+      "id": "CVE-2024-56326",
+      "upstream_commit": "https://github.com/pallets/jinja/commit/48b0687e05a5466a91cd5812d604fa37ad0943b4",
+      "patch_file": "patches/1-CVE-2024-56326-48b0687-adapted.patch",
+      "adaptation": "One import line in sandbox.py placed by hand. Changelog hunk left out."
+    },
+    {
+      "order": 2,
+      "id": "CVE-2024-56201",
+      "upstream_commit": "https://github.com/pallets/jinja/commit/767b23617628419ae3709ccfb02f9602ae9fe51f",
+      "patch_file": "patches/2-CVE-2024-56201-767b236-adapted.patch",
+      "adaptation": "Security code unchanged. Regression test copied by hand into test_compile.py. Changelog hunk left out."
+    },
+    {
+      "order": 3,
+      "id": "CVE-2025-27516",
+      "upstream_commit": "https://github.com/pallets/jinja/commit/90457bbf33b8662926ae65cdde4c4c32e756e403",
+      "patch_file": "patches/3-CVE-2025-27516-90457bb-adapted.patch",
+      "adaptation": "Security code unchanged. Changelog hunk left out.",
+      "merged_fix_commit": "065334d1ee5b7210e1a0a93c37238c86858f2af7"
+    },
+    {
+      "order": 4,
+      "id": null,
+      "upstream_commit": null,
+      "patch_file": "patches/4-version-and-changelog.patch",
+      "adaptation": "Version set to 3.1.4+backport.1 and a new changelog entry."
+    }
+  ],
+  "environment": {
+    "python": "3.12.10",
+    "operating_system": "Windows",
+    "scanner": "Trivy 0.77.0"
+  },
+  "functional_validation": {
+    "suite": "Jinja's unmodified 3.1.4 tests",
+    "evidence": "upstream-test-results.txt",
+    "results": {
+      "3.1.4": {
+        "passed": 851,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "3.1.4+backport.1": {
+        "passed": 851,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "3.1.6": {
+        "passed": 847,
+        "failed": 4,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "security_validation": {
+    "evidence": "security-test-results.txt",
+    "upstream_regression_tests": {
+      "source": "The three tests added by the fix commits, unmodified, from tag 3.1.6",
+      "results": {
+        "3.1.4": {
+          "passed": 1,
+          "failed": 2,
+          "errors": 0,
+          "skipped": 0
+        },
+        "3.1.4+backport.1": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "3.1.6": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "3.1.4 with only the CVE-2024-56326 fix": {
+          "passed": 1,
+          "failed": 2,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    "additional_tests": {
+      "source": "security_tests.py, written for this experiment",
+      "results": {
+        "3.1.4": {
+          "attack_cases_blocked": 6,
+          "attack_cases_total": 32,
+          "normal_use_passed": 18,
+          "normal_use_total": 18,
+          "blocked_by_cve": {
+            "CVE-2024-56201": "0 of 10",
+            "CVE-2024-56326": "0 of 12",
+            "CVE-2025-27516": "6 of 10"
+          }
+        },
+        "3.1.4+backport.1": {
+          "attack_cases_blocked": 32,
+          "attack_cases_total": 32,
+          "normal_use_passed": 18,
+          "normal_use_total": 18,
+          "blocked_by_cve": {
+            "CVE-2024-56201": "10 of 10",
+            "CVE-2024-56326": "12 of 12",
+            "CVE-2025-27516": "10 of 10"
+          }
+        },
+        "3.1.6": {
+          "attack_cases_blocked": 32,
+          "attack_cases_total": 32,
+          "normal_use_passed": 18,
+          "normal_use_total": 18,
+          "blocked_by_cve": {
+            "CVE-2024-56201": "10 of 10",
+            "CVE-2024-56326": "12 of 12",
+            "CVE-2025-27516": "10 of 10"
+          }
+        }
+      }
+    }
+  },
+  "scans": {
+    "original_3.1.4": {
+      "file": "scan-before-fix.json",
+      "reported": [
+        "CVE-2024-56201",
+        "CVE-2024-56326",
+        "CVE-2025-27516"
+      ],
+      "filtered_by_vex": []
+    },
+    "backport_raw": {
+      "file": "scan-after-fix-raw.json",
+      "reported": [
+        "CVE-2024-56201",
+        "CVE-2024-56326",
+        "CVE-2025-27516"
+      ],
+      "filtered_by_vex": []
+    },
+    "backport_with_vex": {
+      "file": "scan-after-fix-with-vex.json",
+      "reported": [],
+      "filtered_by_vex": [
+        "CVE-2024-56201",
+        "CVE-2024-56326",
+        "CVE-2025-27516"
+      ]
+    },
+    "upgrade_3.1.6": {
+      "file": "evidence/scan-upgraded-3.1.6.json",
+      "reported": [],
+      "filtered_by_vex": []
+    },
+    "control_original_with_vex": {
+      "file": "evidence/control-original-with-vex.json",
+      "reported": [
+        "CVE-2024-56201",
+        "CVE-2024-56326",
+        "CVE-2025-27516"
+      ],
+      "filtered_by_vex": []
+    },
+    "control_other_build_with_vex": {
+      "file": "evidence/control-other-build-with-vex.json",
+      "reported": [
+        "CVE-2024-56201",
+        "CVE-2024-56326",
+        "CVE-2025-27516"
+      ],
+      "filtered_by_vex": []
+    }
+  },
+  "vex": {
+    "file": "vex.json",
+    "statuses": {
+      "CVE-2024-56201": "fixed",
+      "CVE-2024-56326": "fixed",
+      "CVE-2025-27516": "fixed"
+    }
+  },
+  "independent_human_review": "not_performed",
+  "release_eligible": false,
+  "release_blockers": [
+    "no independent human review of the patch and the VEX statements",
+    "the artifact has not been published or signed",
+    "tested on Windows with Python 3.12.10 only"
+  ]
+}

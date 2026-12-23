@@ -1,0 +1,34 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.77.0"
+  },
+  "ReportID": "01a2a3ab-bbd8-76f9-9f9a-871c97c85384",
+  "CreatedAt": "2026-12-23T18:11:10.680457+02:00",
+  "ArtifactName": "<home>/echo-upstream/backport-work/controls/other/requirements.txt",
+  "ArtifactType": "filesystem",
+  "Results": [
+    {
+      "Target": "requirements.txt",
+      "Class": "lang-pkgs",
+      "Type": "pip",
+      "Packages": [
+        {
+          "Name": "Jinja2",
+          "Identifier": {
+            "PURL": "pkg:pypi/jinja2@2.0%2Becho.1",
+            "UID": "66061324b381e293"
+          },
+          "Version": "2.0+echo.1",
+          "Locations": [
+            {
+              "StartLine": 1,
+              "EndLine": 1
+            }
+          ],
+          "AnalyzedBy": "pip"
+        }
+      ]
+    }
+  ]
+}

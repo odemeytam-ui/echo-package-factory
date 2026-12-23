@@ -1,0 +1,79 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "urn:uuid:1882b9f1-2594-42ad-bb99-2f2528f39557",
+  "author": "odem (independent take-home research; not Echo or the Pallets project)",
+  "role": "Creator of the experimental backport",
+  "timestamp": "2026-12-23T16:10:50Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "@id": "https://nvd.nist.gov/vuln/detail/CVE-2024-56201",
+        "name": "CVE-2024-56201",
+        "aliases": [
+          "GHSA-gmj6-6f8f-6699"
+        ]
+      },
+      "timestamp": "2026-12-23T16:10:50Z",
+      "products": [
+        {
+          "@id": "pkg:pypi/jinja2@3.1.4%2Bbackport.1",
+          "identifiers": {
+            "purl": "pkg:pypi/jinja2@3.1.4%2Bbackport.1"
+          },
+          "hashes": {
+            "sha-256": "14769430df380f2309c66660ca17e2d320043c9ff64a3c0eda093328046d98ee"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Backports upstream commit 767b23617628419ae3709ccfb02f9602ae9fe51f (src/jinja2/compiler.py), applied without adaptation. The patched function is identical to 3.1.6. Upstream test test_undefined_import_curly_name and 10 additional cases fail on 3.1.4 and pass on this artifact. Artifact jinja2-3.1.4+backport.1-py3-none-any.whl. Applied change: jinja2-3.1.4+backport.1.patch. The unmodified upstream 3.1.4 suite passes 851 of 851. Evidence: security-test-results.txt, upstream-test-results.txt, backport-report.md. The code review was AI-assisted; no second person has reviewed it."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://nvd.nist.gov/vuln/detail/CVE-2024-56326",
+        "name": "CVE-2024-56326",
+        "aliases": [
+          "GHSA-q2x7-8rv6-6q7h"
+        ]
+      },
+      "timestamp": "2026-12-23T16:10:50Z",
+      "products": [
+        {
+          "@id": "pkg:pypi/jinja2@3.1.4%2Bbackport.1",
+          "identifiers": {
+            "purl": "pkg:pypi/jinja2@3.1.4%2Bbackport.1"
+          },
+          "hashes": {
+            "sha-256": "14769430df380f2309c66660ca17e2d320043c9ff64a3c0eda093328046d98ee"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Backports upstream commit 48b0687e05a5466a91cd5812d604fa37ad0943b4 (src/jinja2/sandbox.py). One import line was placed by hand; the security logic is unchanged. Upstream test test_indirect_call and 12 additional cases fail on 3.1.4 and pass on this artifact. Artifact jinja2-3.1.4+backport.1-py3-none-any.whl. Applied change: jinja2-3.1.4+backport.1.patch. The unmodified upstream 3.1.4 suite passes 851 of 851. Evidence: security-test-results.txt, upstream-test-results.txt, backport-report.md. The code review was AI-assisted; no second person has reviewed it."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://nvd.nist.gov/vuln/detail/CVE-2025-27516",
+        "name": "CVE-2025-27516",
+        "aliases": [
+          "GHSA-cpwx-vrp4-4pq7"
+        ]
+      },
+      "timestamp": "2026-12-23T16:10:50Z",
+      "products": [
+        {
+          "@id": "pkg:pypi/jinja2@3.1.4%2Bbackport.1",
+          "identifiers": {
+            "purl": "pkg:pypi/jinja2@3.1.4%2Bbackport.1"
+          },
+          "hashes": {
+            "sha-256": "14769430df380f2309c66660ca17e2d320043c9ff64a3c0eda093328046d98ee"
+          }
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Backports upstream commit 90457bbf33b8662926ae65cdde4c4c32e756e403 (src/jinja2/filters.py), applied without adaptation. The patched function is identical to 3.1.6. Of 10 additional cases, 4 fail on 3.1.4 and all pass on this artifact. Upstream test test_attr_filter passes on 3.1.4 but fails when only the CVE-2024-56326 fix is applied; it passes on this artifact. Artifact jinja2-3.1.4+backport.1-py3-none-any.whl. Applied change: jinja2-3.1.4+backport.1.patch. The unmodified upstream 3.1.4 suite passes 851 of 851. Evidence: security-test-results.txt, upstream-test-results.txt, backport-report.md. The code review was AI-assisted; no second person has reviewed it."
+    }
+  ]
+}
