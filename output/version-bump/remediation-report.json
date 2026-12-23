@@ -3,7 +3,13 @@
   "original_version": "3.1.4",
   "version_constraint": ">=3.1.4,<4.0",
   "resolution_type": "version_bump",
-  "validation_status": "verified_by_rescan",
+  "remediation_status": "target_package_verified_by_rescan",
+  "dependency_validation_status": "no_known_vulnerabilities",
+  "functional_validation_status": "not_performed",
+  "release_eligible": false,
+  "release_blockers": [
+    "functional validation was not performed by this prototype"
+  ],
   "actual_upgrade": {
     "resulting_version": "3.1.6",
     "resolved_dependencies": [
@@ -147,6 +153,6 @@
     "name": "trivy",
     "version": "0.77.0",
     "database_updated_at": "2026-12-23T13:12:32.083977117Z",
-    "initial_scan_at": "2026-12-23T17:04:28.7278854+02:00"
+    "initial_scan_at": "2026-12-24T00:43:40.6354178+02:00"
   }
 }

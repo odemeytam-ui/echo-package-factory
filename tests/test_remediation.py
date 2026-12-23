@@ -38,7 +38,9 @@ def test_version_bump(monkeypatch):
     assert report["actual_upgrade"]["resulting_version"] == "1.0.2"
     assert report["simulated_backport_plan"] is None
     assert report["unresolved_vulnerabilities"] == []
-    assert report["validation_status"] == "verified_by_rescan"
+    assert report["remediation_status"] == "target_package_verified_by_rescan"
+    assert report["dependency_validation_status"] == "not_performed"  # nothing is claimed before that scan
+    assert report["release_eligible"] is False
     assert updated_manifest == "demo==1.0.2\n"
 
 
@@ -55,7 +57,7 @@ def test_simulated_backport():
     assert [fix["fix_commit_reference_identified"] for fix in plan["fixes_needed"]] == [True, False]
     assert "No upstream fix commit" in plan["fixes_needed"][1]["limitation"]
     assert report["unresolved_vulnerabilities"] == ["CVE-A", "CVE-B"]
-    assert report["validation_status"] == "not_verified"
+    assert report["remediation_status"] == "not_remediated"
 
 
 def test_hybrid_remediation(monkeypatch):
@@ -70,6 +72,7 @@ def test_hybrid_remediation(monkeypatch):
     assert plan["proposed_artifact"] == "1.0.1+echo.1"
     assert [(fix["id"], fix["affected_base_version"]) for fix in plan["fixes_needed"]] == [("CVE-B", "1.0.1")]
     assert report["unresolved_vulnerabilities"] == ["CVE-B"]
+    assert report["remediation_status"] == "partially_remediated"
 
 
 @pytest.mark.parametrize("source_line, expected_status, expected_conflicts", [
@@ -131,6 +134,47 @@ def test_dependency_tree_scan(monkeypatch):
     result = cve_remediation.scan_resolved_dependencies("Demo", ["demo==1.0.0", "helper==2.0"], None)
     assert result["status"] == "failed_or_incomplete"
     assert result["not_scanned"] == ["demo==1.0.0", "helper==2.0"]
+
+
+IN_DEPENDENCY = {**CVE_B, "id": "CVE-DEP", "package": "helper"}
+
+
+@pytest.mark.parametrize("tree_status, in_dependencies, expected_status, expected_blocker", [
+    ("complete", [], "no_known_vulnerabilities", None),
+    ("complete", [IN_DEPENDENCY], "vulnerabilities_found", "CVE-DEP"),
+    ("failed_or_incomplete", [], "failed_or_incomplete", "dependency scan failed"),
+], ids=["clean", "dependency_cve", "incomplete"])
+def test_version_bump_is_not_release_ready(monkeypatch, tree_status, in_dependencies, expected_status, expected_blocker):
+    replace_candidate_check(monkeypatch, {"1.0.1": []})
+    report, _ = cve_remediation.decide_remediation([CVE_A], ">=1.0.0", MANIFEST)
+    report["actual_upgrade"]["dependency_tree_scan"] = {
+        "status": tree_status, "dependency_vulnerabilities": in_dependencies}
+    cve_remediation.assess_release(report)
+
+    assert report["remediation_status"] == "target_package_verified_by_rescan"
+    assert report["dependency_validation_status"] == expected_status
+    assert report["functional_validation_status"] == "not_performed"
+    assert report["release_eligible"] is False
+    blockers = report["release_blockers"]
+    assert "functional validation was not performed" in blockers[-1]  # blocks even a clean bump
+    assert len(blockers) == (2 if expected_blocker else 1)
+    assert expected_blocker is None or expected_blocker in blockers[0]
+
+
+@pytest.mark.parametrize("constraint, expected_status, expected_unresolved", [
+    ("==1.0.0", "not_remediated", "CVE-A, CVE-B"), (">=1.0.0,<1.0.2", "partially_remediated", "CVE-B"),
+], ids=["simulated_backport", "hybrid"])
+def test_unresolved_cves_block_release(monkeypatch, constraint, expected_status, expected_unresolved):
+    replace_candidate_check(monkeypatch, {"1.0.1": [CVE_B]})
+    report, _ = cve_remediation.decide_remediation([CVE_A, CVE_B], constraint, MANIFEST)
+    if report["actual_upgrade"]:
+        report["actual_upgrade"]["dependency_tree_scan"] = {"status": "complete", "dependency_vulnerabilities": []}
+    cve_remediation.assess_release(report)
+
+    assert report["remediation_status"] == expected_status
+    assert report["release_eligible"] is False
+    assert report["release_blockers"][0] == f"unresolved CVEs: {expected_unresolved}"
+    assert "no patched artifact exists" in report["release_blockers"][1]
 
 
 def test_pip_report_is_read_as_utf8(monkeypatch):

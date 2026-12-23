@@ -3,9 +3,9 @@
   "Trivy": {
     "Version": "0.77.0"
   },
-  "ReportID": "01a2a36e-ab37-7d82-8831-4575b7a8bc3e",
-  "CreatedAt": "2026-12-23T17:04:28.7278854+02:00",
-  "ArtifactName": "C:/Users/duckzc/Desktop/Odem/Echo/jinja2-package-factory/input/requirements.txt",
+  "ReportID": "01a2a513-13db-7660-86aa-b17197bc4b66",
+  "CreatedAt": "2026-12-24T00:43:40.6354178+02:00",
+  "ArtifactName": "<workspace>/jinja2-package-factory/input/requirements.txt",
   "ArtifactType": "filesystem",
   "Results": [
     {

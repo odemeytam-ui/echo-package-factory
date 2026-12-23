@@ -243,18 +243,22 @@ def decide_remediation(vulnerabilities, constraint, original_manifest):
     best, candidates = select_upgrade(vulnerabilities, constraint, original_manifest)
     unresolved = best["remaining"] if best else vulnerabilities
     if not best:
-        resolution, status = "simulated_backport", "not_verified"
+        resolution, status = "simulated_backport", "not_remediated"
     elif unresolved:
-        resolution, status = "hybrid_remediation", "upgrade_verified_by_rescan_backport_not_verified"
+        resolution, status = "hybrid_remediation", "partially_remediated"
     else:
-        resolution, status = "version_bump", "verified_by_rescan"
+        resolution, status = "version_bump", "target_package_verified_by_rescan"
     base_version = best["version"] if best else original_version
     report = {
         "package": vulnerabilities[0]["package"],
         "original_version": original_version,
         "version_constraint": constraint,
         "resolution_type": resolution,
-        "validation_status": status,
+        "remediation_status": status,  # the vulnerable package only, see assess_release for the rest
+        "dependency_validation_status": "not_performed",
+        "functional_validation_status": "not_performed",
+        "release_eligible": False,
+        "release_blockers": [],
         "actual_upgrade": {"resulting_version": best["version"], "resolved_dependencies": best["dependencies"],
                            "removed_vulnerabilities": [i for i in list_ids(vulnerabilities)
                                                        if i not in list_ids(unresolved)]} if best else None,
@@ -264,6 +268,30 @@ def decide_remediation(vulnerabilities, constraint, original_manifest):
         "detected_vulnerabilities": vulnerabilities,
     }
     return report, best["manifest"] if best else None
+
+
+def assess_release(report):
+    """Record the dependency result and everything that blocks a release. Call after the dependency scan."""
+    upgrade, blockers = report["actual_upgrade"], []
+    if report["unresolved_vulnerabilities"]:
+        blockers.append(f"unresolved CVEs: {', '.join(report['unresolved_vulnerabilities'])}")
+    if report["simulated_backport_plan"]:
+        blockers.append("the backport is simulated, so no patched artifact exists")
+    if upgrade:
+        tree = upgrade["dependency_tree_scan"]
+        in_dependencies = list_ids(tree["dependency_vulnerabilities"])
+        if tree["status"] != "complete":
+            status = "failed_or_incomplete"
+            blockers.append("the dependency scan failed or was incomplete")
+        elif in_dependencies:
+            status = "vulnerabilities_found"
+            blockers.append(f"CVEs in dependencies: {', '.join(in_dependencies)}")
+        else:
+            status = "no_known_vulnerabilities"
+        report["dependency_validation_status"] = status
+    # This prototype never runs functional tests, so nothing it produces is eligible for release.
+    blockers.append("functional validation was not performed by this prototype")
+    report.update(release_blockers=blockers, release_eligible=not blockers)
 
 
 def get_scanner_details():
@@ -292,7 +320,12 @@ def write_report(report):
         if not fix["patches"]:
             print(f"  {fix['id']} patch: none, no fix commit identified")
     print(f"Unresolved CVEs:    {', '.join(report['unresolved_vulnerabilities']) or 'none'}")
-    print(f"Validation status:  {report['validation_status']}")
+    print(f"Remediation:        {report['remediation_status']}")
+    print(f"Dependencies:       {report['dependency_validation_status']}")
+    print(f"Functional tests:   {report['functional_validation_status']}")
+    print(f"Release eligible:   {'yes' if report['release_eligible'] else 'no'}")
+    for blocker in report["release_blockers"]:
+        print(f"  - {blocker}")
     print(f"Report:             {report_file.relative_to(PROJECT)}")
 
 
@@ -331,6 +364,7 @@ def main():
                 report["package"], upgrade["resolved_dependencies"], folder / "dependency-tree-scan.json")
         if report["simulated_backport_plan"]:
             add_upstream_patches(report["simulated_backport_plan"], folder)
+        assess_release(report)
         write_report(report)
 
 

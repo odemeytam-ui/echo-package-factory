@@ -7,7 +7,7 @@ Test suite:                https://github.com/pallets/jinja tag 3.1.5
 Test suite commit:         877f6e51be8e1765b06d911cfaa9033775f051d1
 Test suite local changes:  none
 Imported Jinja2 version:   3.1.5
-Imported from:             C:\Users\duckzc\echo-upstream\venv-jinja-3.1.5-suite-3.1.5\Lib\site-packages\jinja2
+Imported from:             <home>\echo-upstream\venv-jinja-3.1.5-suite-3.1.5\Lib\site-packages\jinja2
 Matches Git tag source:    yes, all 25 .py files are identical
 Python:                    3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]
 Command (from suite root): python -m pytest -v --tb=short -ra -p no:cacheprovider --basetemp=<environment>\tmp
@@ -39,8 +39,8 @@ trio==0.27.0
 FULL PYTEST OUTPUT
 ------------------
 ============================= test session starts =============================
-platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.5.0 -- C:\Users\duckzc\echo-upstream\venv-jinja-3.1.5-suite-3.1.5\Scripts\python.exe
-rootdir: C:\Users\duckzc\echo-upstream\jinja-3.1.5
+platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.5.0 -- <home>\echo-upstream\venv-jinja-3.1.5-suite-3.1.5\Scripts\python.exe
+rootdir: <home>\echo-upstream\jinja-3.1.5
 configfile: pyproject.toml
 testpaths: tests
 collecting ... collected 908 items

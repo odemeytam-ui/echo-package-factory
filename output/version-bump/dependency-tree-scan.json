@@ -3,9 +3,9 @@
   "Trivy": {
     "Version": "0.77.0"
   },
-  "ReportID": "01a2a36e-c44b-7ecd-800e-af4fdbf82a3f",
-  "CreatedAt": "2026-12-23T17:04:35.1479702+02:00",
-  "ArtifactName": "C:/Users/duckzc/AppData/Local/Temp/tmpsoq_irgb/requirements.txt",
+  "ReportID": "01a2a513-322c-7846-b1e5-ab4aed89f71f",
+  "CreatedAt": "2026-12-24T00:43:48.3965424+02:00",
+  "ArtifactName": "<temp>/tmptheo1a0e/requirements.txt",
   "ArtifactType": "filesystem",
   "Results": [
     {
